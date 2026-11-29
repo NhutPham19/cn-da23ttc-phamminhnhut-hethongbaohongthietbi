@@ -42,11 +42,9 @@ async function guiOnboardingTinNhan(chatId, daXacThuc) {
   if (!daXacThuc) {
     await guiTinNhanZalo(
       chatId,
-      `⚡ CÁCH DÙNG BOT SIÊU ĐƠN GIẢN (Chỉ 30 giây):\n` +
-      `• Bước 1: Chọn loại thiết bị hỏng (gõ số 1 -> 6)\n` +
-      `• Bước 2: Nhập tên phòng học (VD: D71.103)\n` +
-      `• Bước 3: Mô tả ngắn tình trạng lỗi\n` +
-      `• Bước 4: Gửi 1 tấm ảnh thiết bị\n\n` +
+      `⚡ CÁCH BÁO HỎNG NHANH (Chỉ 30 giây):\n` +
+      `1️⃣ Gõ "baohong" để bắt đầu\n` +
+      `2️⃣ Chọn thiết bị -> Nhập phòng -> Mô tả lỗi -> Gửi ảnh\n\n` +
       `🔐 XÁC THỰC LẦN ĐẦU (Chỉ làm 1 lần duy nhất):\n` +
       `Để bắt đầu, bạn hãy nhập địa chỉ Email trường cấp (VD: mssv@st.tvu.edu.vn hoặc ten@tvu.edu.vn) ngay bên dưới để nhận mã OTP xác nhận nhé!`
     );

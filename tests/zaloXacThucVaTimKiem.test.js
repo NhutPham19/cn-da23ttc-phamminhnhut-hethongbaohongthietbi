@@ -257,7 +257,7 @@ test('zaloDieuKhien: Người dùng chưa định danh gửi tin nhắn nhận �
 
     assert.equal(tinNhanDaGui.length, 2);
     assert.ok(tinNhanDaGui[0].text.includes('Xin chào! Tôi là Trợ lý Zalo Bot'));
-    assert.ok(tinNhanDaGui[1].text.includes('CÁCH DÙNG BOT SIÊU ĐƠN GIẢN'));
+    assert.ok(tinNhanDaGui[1].text.includes('CÁCH BÁO HỎNG NHANH (Chỉ 30 giây)'));
     assert.ok(tinNhanDaGui[1].text.includes('XÁC THỰC LẦN ĐẦU'));
   } finally {
     zaloDichVu.guiTinNhanZalo = banGocGuiTin;
@@ -1093,7 +1093,7 @@ test('zaloDieuKhien: Tự động gửi 2 tin nhắn Onboarding ngay khi ngườ
     assert.equal(getStatus(), 200);
     assert.equal(tinNhanDaGui.length, 2);
     assert.ok(tinNhanDaGui[0].text.includes('Xin chào! Tôi là Trợ lý Zalo Bot'));
-    assert.ok(tinNhanDaGui[1].text.includes('CÁCH DÙNG BOT SIÊU ĐƠN GIẢN'));
+    assert.ok(tinNhanDaGui[1].text.includes('CÁCH BÁO HỎNG NHANH (Chỉ 30 giây)'));
     assert.ok(tinNhanDaGui[1].text.includes('XÁC THỰC LẦN ĐẦU'));
     assert.ok(duLieuUpsertPhien);
     assert.equal(duLieuUpsertPhien.buoc_hien_tai, -1);
@@ -1176,7 +1176,7 @@ test('zaloDieuKhien: Chống gửi lặp 2 tin nhắn khi người dùng đã nh
     // Chỉ gửi 1 tin nhắn nhắc nhở ngắn gọn, không gửi lại 2 tin nhắn dài
     assert.equal(tinNhanDaGui.length, 1);
     assert.ok(tinNhanDaGui[0].text.includes('Để bắt đầu sử dụng, bạn vui lòng nhập địa chỉ Email trường cấp'));
-    assert.ok(!tinNhanDaGui[0].text.includes('CÁCH DÙNG BOT SIÊU ĐƠN GIẢN'));
+    assert.ok(!tinNhanDaGui[0].text.includes('CÁCH BÁO HỎNG NHANH'));
   } finally {
     zaloDichVu.guiTinNhanZalo = banGocGuiTin;
     prisma.nguoi_dung.findFirst = banGocFindFirst;
