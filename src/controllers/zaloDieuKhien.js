@@ -36,7 +36,7 @@ function guiTinNhanZalo(chatId, text) {
 async function guiOnboardingTinNhan(chatId, daXacThuc) {
   await guiTinNhanZalo(
     chatId,
-    `👋 Xin chào! Tôi là Trợ lý Zalo Bot tiếp nhận báo hỏng thiết bị phòng học của Trường Đại học Trà Vinh (TVU).\nHệ thống giúp Giảng viên và Sinh viên báo sự cố thiết bị nhanh chóng ngay tại giảng đường để Đội Kỹ thuật kịp thời xử lý.`
+    `👋 Xin chào! Tôi là Trợ lý Zalo Bot tiếp nhận báo hỏng thiết bị phòng học của Đại học Trà Vinh (TVU).\nHệ thống giúp Giảng viên và Sinh viên báo sự cố thiết bị nhanh chóng ngay tại giảng đường để Đội Kỹ thuật kịp thời xử lý.`
   );
 
   if (!daXacThuc) {
@@ -68,6 +68,31 @@ const THOI_GIAN_HET_HAN_PHIEN_MS = 10 * 60 * 1000; // 10 phút
 const THOI_GIAN_CHONG_SPAM_MS = 10 * 60 * 1000;   // 10 phút giữa 2 lần tạo yêu cầu
 const SO_LAN_THU_LAI_MA = 5;                      // số lần thử lại khi trùng mã yêu cầu
 const dangXuLyBuoc4 = new Set();                  // Khóa In-Flight chống Race Condition bước 4
+const mapChongSpamZalo = new Map();               // Bộ đệm chống gửi dồn / spam tin nhắn trùng lặp
+
+/**
+ * Kiểm tra và ngăn chặn gửi tin nhắn phản hồi dồn dập khi cùng 1 chatId gửi lặp nội dung trong thời gian ngắn
+ * @param {string} chatId 
+ * @param {string} noiDung 
+ * @param {boolean} forceKiemTra 
+ * @returns {boolean}
+ */
+function kiemTraSpamTinNhanLienTuc(chatId, noiDung, forceKiemTra = false) {
+  if (process.env.NODE_ENV === 'test' && !forceKiemTra) return false;
+  const bayGio = Date.now();
+  const banGhiCu = mapChongSpamZalo.get(chatId);
+  if (banGhiCu && banGhiCu.noiDung === noiDung && (bayGio - banGhiCu.thoiGian) < 2500) {
+    return true; // Bị coi là spam tin nhắn trùng lặp trong 2.5 giây
+  }
+  mapChongSpamZalo.set(chatId, { noiDung, thoiGian: bayGio });
+  if (mapChongSpamZalo.size > 1000) {
+    const nguongCu = bayGio - 60000;
+    for (const [k, v] of mapChongSpamZalo.entries()) {
+      if (v.thoiGian < nguongCu) mapChongSpamZalo.delete(k);
+    }
+  }
+  return false;
+}
 
 /**
  * Tự động chuẩn hóa và khớp/upsert mã phòng vào bảng phong
@@ -650,8 +675,9 @@ async function tiepNhanWebhookZalo(req, res) {
     if (!phien) {
       // Nếu chưa xác thực danh tính qua email trường TVU
       if (!nguoiDungHienTai) {
+        const vanBanSach = (vanBan || '').trim();
         // Kiểm tra xem người dùng có gõ thẳng email không
-        const ktEmailTruoc = phanLoaiVaiTroQuaEmail(vanBan);
+        const ktEmailTruoc = phanLoaiVaiTroQuaEmail(vanBanSach);
         if (ktEmailTruoc.hopLe) {
           const ktSpamOtp = kiemTraGioiHanGuiOtp(ktEmailTruoc.email);
           if (ktSpamOtp.biChan) {
@@ -702,6 +728,15 @@ async function tiepNhanWebhookZalo(req, res) {
 
         // Người dùng nhắn tin khởi đầu / quét QR lần đầu: Gửi tuần tự 2 tin nhắn Onboarding
         await guiOnboardingTinNhan(chatId, false);
+
+        // Nhận diện MSSV nếu người dùng gõ thẳng MSSV trong tin nhắn đầu tiên
+        const laMssvDau = /^[1-9]\d{7,9}$/.test(vanBanSach);
+        if (laMssvDau) {
+          await guiTinNhanZalo(
+            chatId,
+            `💡 Nhận diện Mã số sinh viên [${vanBanSach}]. Vui lòng gửi [${vanBanSach}@st.tvu.edu.vn] để nhận mã OTP xác thực nhé!`
+          );
+        }
         await prisma.phien_hoi_thoai_zalo.upsert({
           where: { ma_nguoi_bao_zalo: chatId },
           update: {
@@ -763,10 +798,33 @@ async function tiepNhanWebhookZalo(req, res) {
         return;
       }
 
-      const kqEmail = phanLoaiVaiTroQuaEmail(vanBan);
+      const vanBanSach = (vanBan || '').trim();
+      if (kiemTraSpamTinNhanLienTuc(chatId, vanBanSach)) {
+        return;
+      }
+
+      const laSoDienThoai = /^0\d{9}$/.test(vanBanSach);
+      const laMssv = /^[1-9]\d{7,9}$/.test(vanBanSach);
+      const cacTuKhoaChao = ['baohong', 'xin chao', 'chao', 'hi', 'hello', 'batdau', 'start', 'trogiup', 'help'];
+      const laCauChao = cacTuKhoaChao.includes(chuoiKhongDau);
+
+      const kqEmail = phanLoaiVaiTroQuaEmail(vanBanSach);
       if (!kqEmail.hopLe) {
-        // Chống gửi lặp 2 tin nhắn chào mừng: Nếu đã gửi chào mừng trước đó hoặc người dùng gõ câu khởi đầu như "Xin chào", "baohong"
-        if (phien.du_lieu_tam?.da_gui_chao_mung || ['baohong', 'xin chao', 'chao', 'hi', 'hello', 'batdau', 'start'].includes(chuoiKhongDau)) {
+        if (laMssv) {
+          await guiTinNhanZalo(
+            chatId,
+            `❌ Bạn vừa nhập Mã số sinh viên [${vanBanSach}] thay vì địa chỉ Email.\n\n` +
+            `Để hệ thống gửi mã OTP xác thực vào hộp thư trường của bạn, vui lòng nhập đầy đủ theo cú pháp:\n` +
+            `👉 ${vanBanSach}@st.tvu.edu.vn\n\n` +
+            `(💡 Gõ "huyyeucau" nếu muốn thoát)`
+          );
+        } else if (laSoDienThoai) {
+          await guiTinNhanZalo(
+            chatId,
+            `❌ Bạn vừa nhập số điện thoại [${vanBanSach}] thay vì địa chỉ Email.\n\n` +
+            `Vui lòng nhập địa chỉ Email Đại học Trà Vinh cấp (VD: mssv@st.tvu.edu.vn hoặc ten@tvu.edu.vn) để nhận mã OTP xác thực lần đầu nhé!`
+          );
+        } else if (laCauChao) {
           await guiTinNhanZalo(
             chatId,
             '⚠️ Để bắt đầu sử dụng, bạn vui lòng nhập địa chỉ Email trường cấp (VD: mssv@st.tvu.edu.vn hoặc ten@tvu.edu.vn) để nhận mã OTP xác thực lần đầu nhé!'
@@ -775,7 +833,7 @@ async function tiepNhanWebhookZalo(req, res) {
           await guiTinNhanZalo(
             chatId,
             `❌ ${kqEmail.lyDoLoi || 'Email không hợp lệ.'}\n\n` +
-            `Vui lòng nhập chính xác địa chỉ Email trường ĐH Trà Vinh cấp:\n` +
+            `Vui lòng nhập chính xác địa chỉ Email Đại học Trà Vinh cấp:\n` +
             `• Sinh viên: mssv@st.tvu.edu.vn (VD: 110123252@st.tvu.edu.vn)\n` +
             `• Giảng viên: ten@tvu.edu.vn (VD: quocnk@tvu.edu.vn)\n` +
             `(💡 Gõ "huyyeucau" nếu muốn thoát)`
@@ -1092,5 +1150,7 @@ module.exports = {
   taoYeuCauTuPhien,
   dangXuLyBuoc4,
   chuanHoaVaKhopPhong,
-  trichXuatUrlAnh
+  trichXuatUrlAnh,
+  kiemTraSpamTinNhanLienTuc,
+  mapChongSpamZalo
 };

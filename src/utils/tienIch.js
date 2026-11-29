@@ -417,7 +417,7 @@ function phanLoaiVaiTroQuaEmail(email) {
   if (!laTvuChuan && !laGmailDemo) {
     return {
       hopLe: false,
-      lyDoLoi: 'Vui lòng sử dụng địa chỉ email trường ĐH Trà Vinh cấp (@st.tvu.edu.vn hoặc @tvu.edu.vn).'
+      lyDoLoi: 'Vui lòng sử dụng địa chỉ email ĐH Trà Vinh cấp (@st.tvu.edu.vn hoặc @tvu.edu.vn).'
     };
   }
 
@@ -454,7 +454,7 @@ function kiemTraLaSinhVien(nguoiDung) {
 
 /**
  * Kiểm tra xem người dùng có được phép bỏ qua bước gửi ảnh (lệnh "boqua") ở Bước 4 hay không.
- * CHỈ cho phép Giảng viên hoặc KTV/Admin nội bộ có email trường ĐH Trà Vinh hợp lệ (không phải email sinh viên).
+ * CHỈ cho phép Giảng viên hoặc KTV/Admin nội bộ có email Đại học Trà Vinh hợp lệ (không phải email sinh viên).
  * Người dùng chưa định danh hoặc là Sinh viên -> TUYỆT ĐỐI KHÔNG ĐƯỢC BỎ QUA.
  * @param {object|null} nguoiDung
  * @returns {boolean}

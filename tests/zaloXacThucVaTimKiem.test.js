@@ -1183,3 +1183,98 @@ test('zaloDieuKhien: Chống gửi lặp 2 tin nhắn khi người dùng đã nh
     prisma.phien_hoi_thoai_zalo.findUnique = banGocFindUnique;
   }
 });
+
+test('zaloDieuKhien: Bước -1 khi nhập MSSV chỉ có số (110123252) bị từ chối và hướng dẫn gõ đúng cú pháp email', async () => {
+  const tinNhanDaGui = [];
+  const banGocGuiTin = zaloDichVu.guiTinNhanZalo;
+  const banGocFindFirst = prisma.nguoi_dung.findFirst;
+  const banGocFindUnique = prisma.phien_hoi_thoai_zalo.findUnique;
+
+  zaloDichVu.guiTinNhanZalo = async (chatId, text) => {
+    tinNhanDaGui.push({ chatId, text });
+  };
+
+  prisma.nguoi_dung.findFirst = async () => null;
+  prisma.phien_hoi_thoai_zalo.findUnique = async () => ({
+    ma_nguoi_bao_zalo: 'chat-mssv-sai',
+    buoc_hien_tai: -1,
+    du_lieu_tam: { trang_thai_xac_thuc: 'CHO_NHAP_EMAIL', da_gui_chao_mung: true },
+    thoi_gian_cap_nhat: new Date()
+  });
+
+  try {
+    const { req, res } = taoReqRes({
+      body: {
+        event_name: 'message.text.received',
+        message: {
+          chat: { id: 'chat-mssv-sai' },
+          text: '110123252'
+        }
+      }
+    });
+
+    await zaloDieuKhien.tiepNhanWebhookZalo(req, res);
+
+    assert.equal(tinNhanDaGui.length, 1);
+    assert.ok(tinNhanDaGui[0].text.includes('Bạn vừa nhập Mã số sinh viên [110123252] thay vì địa chỉ Email'));
+    assert.ok(tinNhanDaGui[0].text.includes('110123252@st.tvu.edu.vn'));
+  } finally {
+    zaloDichVu.guiTinNhanZalo = banGocGuiTin;
+    prisma.nguoi_dung.findFirst = banGocFindFirst;
+    prisma.phien_hoi_thoai_zalo.findUnique = banGocFindUnique;
+  }
+});
+
+test('zaloDieuKhien: Bước -1 khi nhập số điện thoại thay vì email nhận cảnh báo chính xác', async () => {
+  const tinNhanDaGui = [];
+  const banGocGuiTin = zaloDichVu.guiTinNhanZalo;
+  const banGocFindFirst = prisma.nguoi_dung.findFirst;
+  const banGocFindUnique = prisma.phien_hoi_thoai_zalo.findUnique;
+
+  zaloDichVu.guiTinNhanZalo = async (chatId, text) => {
+    tinNhanDaGui.push({ chatId, text });
+  };
+
+  prisma.nguoi_dung.findFirst = async () => null;
+  prisma.phien_hoi_thoai_zalo.findUnique = async () => ({
+    ma_nguoi_bao_zalo: 'chat-sdt-sai',
+    buoc_hien_tai: -1,
+    du_lieu_tam: { trang_thai_xac_thuc: 'CHO_NHAP_EMAIL', da_gui_chao_mung: true },
+    thoi_gian_cap_nhat: new Date()
+  });
+
+  try {
+    const { req, res } = taoReqRes({
+      body: {
+        event_name: 'message.text.received',
+        message: {
+          chat: { id: 'chat-sdt-sai' },
+          text: '0987654321'
+        }
+      }
+    });
+
+    await zaloDieuKhien.tiepNhanWebhookZalo(req, res);
+
+    assert.equal(tinNhanDaGui.length, 1);
+    assert.ok(tinNhanDaGui[0].text.includes('Bạn vừa nhập số điện thoại [0987654321] thay vì địa chỉ Email'));
+  } finally {
+    zaloDichVu.guiTinNhanZalo = banGocGuiTin;
+    prisma.nguoi_dung.findFirst = banGocFindFirst;
+    prisma.phien_hoi_thoai_zalo.findUnique = banGocFindUnique;
+  }
+});
+
+test('zaloDieuKhien: kiemTraSpamTinNhanLienTuc chặn gửi tin nhắn lặp lại trong 2.5 giây', () => {
+  const { kiemTraSpamTinNhanLienTuc, mapChongSpamZalo } = zaloDieuKhien;
+  mapChongSpamZalo.clear();
+
+  const ketQua1 = kiemTraSpamTinNhanLienTuc('chat-spam-test', '110123252', true);
+  assert.equal(ketQua1, false);
+
+  const ketQua2 = kiemTraSpamTinNhanLienTuc('chat-spam-test', '110123252', true);
+  assert.equal(ketQua2, true);
+
+  const ketQua3 = kiemTraSpamTinNhanLienTuc('chat-spam-test', '110123252@st.tvu.edu.vn', true);
+  assert.equal(ketQua3, false);
+});
