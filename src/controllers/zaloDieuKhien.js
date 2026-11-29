@@ -51,7 +51,7 @@ async function guiOnboardingTinNhan(chatId, daXacThuc) {
   } else {
     await guiTinNhanZalo(
       chatId,
-      `⚡ CÁCH BÁO HỎNG NHANH (4 bước - 30 giây):\n` +
+      `⚡ CÁCH BÁO HỎNG NHANH (Chỉ 30 giây):\n` +
       `1️⃣ Gõ "baohong" để bắt đầu\n` +
       `2️⃣ Chọn thiết bị -> Nhập phòng -> Mô tả lỗi -> Gửi ảnh\n\n` +
       `📌 Các lệnh tiện ích khác:\n` +
