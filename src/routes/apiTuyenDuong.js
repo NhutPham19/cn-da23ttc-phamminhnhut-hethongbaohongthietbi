@@ -18,7 +18,8 @@ const {
   capNhatTrangThaiYeuCau,
   phanCongYeuCau,
   chuanHoaYeuCau,
-  layDanhMuc
+  layDanhMuc,
+  xuatBaoCaoPdf
 } = require('../controllers/yeuCauDieuKhien');
 const { layThongKe } = require('../controllers/thongKeDieuKhien');
 const {
@@ -49,6 +50,7 @@ router.post('/xac-thuc/dat-lai-mat-khau', datLaiMatKhau);
 // 2. CỤM API QUẢN LÝ YÊU CẦU BÁO HỎNG
 // ==========================================
 router.get('/yeu-cau', kiemTraDangNhap, layDanhSachYeuCau);
+router.get('/yeu-cau/xuat-pdf', kiemTraDangNhap, xuatBaoCaoPdf);
 router.get('/yeu-cau/:id', kiemTraDangNhap, layChiTietYeuCau);
 router.put('/yeu-cau/:id/trang-thai', kiemTraDangNhap, capNhatTrangThaiYeuCau);
 router.put('/yeu-cau/:id/phan-cong', kiemTraDangNhap, kiemTraQuyenAdmin, phanCongYeuCau);

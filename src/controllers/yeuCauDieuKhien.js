@@ -2,6 +2,7 @@
 const prisma = require('../config/coSoDuLieu');
 const { guiTinNhanZalo } = require('../services/zaloDichVu');
 const { dinhDangTrangThai, kiemTraChuyenTrangThai } = require('../utils/tienIch');
+const { taoBaoCaoPdfBuffer } = require('../services/baoCaoPdfDichVu');
 
 const TRANG_THAI_HOP_LE = ['CHO_XU_LY', 'DANG_XU_LY', 'HOAN_THANH', 'HUY'];
 const MUC_DO_UU_TIEN_HOP_LE = ['KHAN_CAP', 'CAO', 'BINH_THUONG', 'THAP'];
@@ -63,80 +64,100 @@ function taoLoiXungDot() {
   return loi;
 }
 
+/**
+ * Xây dựng bộ lọc Prisma dùng chung cho danh sách yêu cầu và xuất báo cáo PDF
+ */
+function xayDungDieuKienLocYeuCau(query = {}, nguoiDung = null) {
+  const {
+    trang_thai,
+    muc_do_uu_tien,
+    phong,
+    tu_ngay,
+    den_ngay,
+    tu_khoa,
+    cua_toi
+  } = query;
+
+  const dieuKienLoc = {};
+  const thongTinLoc = {};
+
+  if (trang_thai && String(trang_thai).trim() !== '') {
+    const trangThaiChuan = String(trang_thai).trim().toUpperCase();
+    if (!TRANG_THAI_HOP_LE.includes(trangThaiChuan)) {
+      return { loi: 'Trạng thái lọc không hợp lệ' };
+    }
+    dieuKienLoc.trang_thai = trangThaiChuan;
+    thongTinLoc.trang_thai = trangThaiChuan;
+  }
+
+  if (muc_do_uu_tien && String(muc_do_uu_tien).trim() !== '') {
+    const mucUuTienChuan = String(muc_do_uu_tien).trim().toUpperCase();
+    if (!MUC_DO_UU_TIEN_HOP_LE.includes(mucUuTienChuan)) {
+      return { loi: 'Mức độ ưu tiên lọc không hợp lệ' };
+    }
+    dieuKienLoc.muc_do_uu_tien = mucUuTienChuan;
+    thongTinLoc.muc_do_uu_tien = mucUuTienChuan;
+  }
+
+  if (phong) {
+    if (/^\d{1,9}$/.test(String(phong))) {
+      dieuKienLoc.ma_phong = parseInt(phong, 10);
+    } else {
+      dieuKienLoc.vi_tri_phong = { contains: String(phong).slice(0, 100), mode: 'insensitive' };
+    }
+  }
+
+  if (tu_ngay || den_ngay) {
+    dieuKienLoc.thoi_gian_tao = {};
+    if (tu_ngay) {
+      const ngayBatDau = docNgayVietNam(tu_ngay, false);
+      if (!ngayBatDau) {
+        return { loi: 'Ngày bắt đầu phải có dạng YYYY-MM-DD' };
+      }
+      dieuKienLoc.thoi_gian_tao.gte = ngayBatDau;
+      thongTinLoc.tu_ngay = String(tu_ngay).trim();
+    }
+    if (den_ngay) {
+      const ngayKetThuc = docNgayVietNam(den_ngay, true);
+      if (!ngayKetThuc) {
+        return { loi: 'Ngày kết thúc phải có dạng YYYY-MM-DD' };
+      }
+      dieuKienLoc.thoi_gian_tao.lte = ngayKetThuc;
+      thongTinLoc.den_ngay = String(den_ngay).trim();
+    }
+  }
+
+  if (tu_khoa) {
+    const tuKhoaTimKiem = String(tu_khoa).trim().slice(0, 100);
+    dieuKienLoc.OR = [
+      { ma_yeu_cau: { contains: tuKhoaTimKiem, mode: 'insensitive' } },
+      { ten_thiet_bi: { contains: tuKhoaTimKiem, mode: 'insensitive' } },
+      { mo_ta_loi: { contains: tuKhoaTimKiem, mode: 'insensitive' } }
+    ];
+    thongTinLoc.tu_khoa = tuKhoaTimKiem;
+  }
+
+  if (cua_toi === 'true' && nguoiDung) {
+    dieuKienLoc.ma_ky_thuat_vien = nguoiDung.ma_nguoi_dung;
+    thongTinLoc.cua_toi = true;
+  }
+
+  return { dieuKienLoc, thongTinLoc };
+}
+
 async function layDanhSachYeuCau(req, res) {
   try {
-    const {
-      trang = 1,
-      so_luong = 20,
-      trang_thai,
-      muc_do_uu_tien,
-      phong,
-      tu_ngay,
-      den_ngay,
-      tu_khoa,
-      cua_toi
-    } = req.query;
+    const { trang = 1, so_luong = 20 } = req.query;
 
     const soLuongTrang = Math.min(Math.max(parseInt(so_luong) || 20, 1), 1000);
     const trangHienTai = Math.max(parseInt(trang) || 1, 1);
     const boQua = (trangHienTai - 1) * soLuongTrang;
 
-    const dieuKienLoc = {};
-
-    if (trang_thai && String(trang_thai).trim() !== '') {
-      const trangThaiChuan = String(trang_thai).trim().toUpperCase();
-      if (!TRANG_THAI_HOP_LE.includes(trangThaiChuan)) {
-        return res.status(400).json({ thanhCong: false, loi: 'Trạng thái lọc không hợp lệ' });
-      }
-      dieuKienLoc.trang_thai = trangThaiChuan;
+    const ketQuaLoc = xayDungDieuKienLocYeuCau(req.query, req.nguoiDung);
+    if (ketQuaLoc.loi) {
+      return res.status(400).json({ thanhCong: false, loi: ketQuaLoc.loi });
     }
-
-    if (muc_do_uu_tien && String(muc_do_uu_tien).trim() !== '') {
-      const mucUuTienChuan = String(muc_do_uu_tien).trim().toUpperCase();
-      if (!MUC_DO_UU_TIEN_HOP_LE.includes(mucUuTienChuan)) {
-        return res.status(400).json({ thanhCong: false, loi: 'Mức độ ưu tiên lọc không hợp lệ' });
-      }
-      dieuKienLoc.muc_do_uu_tien = mucUuTienChuan;
-    }
-
-    if (phong) {
-      if (/^\d{1,9}$/.test(String(phong))) {
-        dieuKienLoc.ma_phong = parseInt(phong, 10);
-      } else {
-        dieuKienLoc.vi_tri_phong = { contains: String(phong).slice(0, 100), mode: 'insensitive' };
-      }
-    }
-
-    if (tu_ngay || den_ngay) {
-      dieuKienLoc.thoi_gian_tao = {};
-      if (tu_ngay) {
-        const ngayBatDau = docNgayVietNam(tu_ngay, false);
-        if (!ngayBatDau) {
-          return res.status(400).json({ thanhCong: false, loi: 'Ngày bắt đầu phải có dạng YYYY-MM-DD' });
-        }
-        dieuKienLoc.thoi_gian_tao.gte = ngayBatDau;
-      }
-      if (den_ngay) {
-        const ngayKetThuc = docNgayVietNam(den_ngay, true);
-        if (!ngayKetThuc) {
-          return res.status(400).json({ thanhCong: false, loi: 'Ngày kết thúc phải có dạng YYYY-MM-DD' });
-        }
-        dieuKienLoc.thoi_gian_tao.lte = ngayKetThuc;
-      }
-    }
-
-    if (tu_khoa) {
-      const tuKhoaTimKiem = String(tu_khoa).trim().slice(0, 100);
-      dieuKienLoc.OR = [
-        { ma_yeu_cau: { contains: tuKhoaTimKiem, mode: 'insensitive' } },
-        { ten_thiet_bi: { contains: tuKhoaTimKiem, mode: 'insensitive' } },
-        { mo_ta_loi: { contains: tuKhoaTimKiem, mode: 'insensitive' } }
-      ];
-    }
-
-    if (cua_toi === 'true' && req.nguoiDung) {
-      dieuKienLoc.ma_ky_thuat_vien = req.nguoiDung.ma_nguoi_dung;
-    }
+    const { dieuKienLoc } = ketQuaLoc;
 
     const [tongSo, danhSach] = await Promise.all([
       prisma.yeu_cau_bao_hong.count({ where: dieuKienLoc }),
@@ -669,6 +690,57 @@ async function layDanhMuc(req, res) {
   }
 }
 
+async function xuatBaoCaoPdf(req, res) {
+  try {
+    const ketQuaLoc = xayDungDieuKienLocYeuCau(req.query, req.nguoiDung);
+    if (ketQuaLoc.loi) {
+      return res.status(400).json({ thanhCong: false, loi: ketQuaLoc.loi });
+    }
+
+    const danhSach = await prisma.yeu_cau_bao_hong.findMany({
+      where: ketQuaLoc.dieuKienLoc,
+      take: 1000,
+      orderBy: { thoi_gian_tao: 'desc' },
+      include: {
+        ky_thuat_vien: {
+          select: { ma_nguoi_dung: true, ho_ten: true }
+        },
+        phong_hoc: {
+          select: { ten_phong: true }
+        }
+      }
+    });
+
+    if (danhSach.length === 0) {
+      return res.status(404).json({
+        thanhCong: false,
+        loi: 'Không có dữ liệu yêu cầu phù hợp để xuất báo cáo PDF'
+      });
+    }
+
+    const thoiDiemXuat = new Date();
+    const pdfBuffer = await taoBaoCaoPdfBuffer({
+      danhSach,
+      nguoiXuat: req.nguoiDung || {},
+      boLoc: ketQuaLoc.thongTinLoc,
+      thoiDiemXuat
+    });
+
+    const ngayVn = new Date(thoiDiemXuat.getTime() + 7 * 60 * 60 * 1000);
+    const homNay = ngayVn.toISOString().slice(0, 10).replace(/-/g, '');
+    const tenTep = `BaoCao_SuCo_TVU_${homNay}.pdf`;
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${tenTep}"`);
+    res.setHeader('Content-Length', pdfBuffer.length);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).send(pdfBuffer);
+  } catch (loi) {
+    console.error('❌ Lỗi xuất báo cáo PDF:', loi);
+    return res.status(500).json({ thanhCong: false, loi: 'Lỗi máy chủ khi xuất báo cáo PDF' });
+  }
+}
+
 module.exports = {
   layDanhSachYeuCau,
   layChiTietYeuCau,
@@ -676,5 +748,6 @@ module.exports = {
   phanCongYeuCau,
   chuanHoaYeuCau,
   layDanhMuc,
+  xuatBaoCaoPdf,
   taoDieuKienTimKiemYeuCau
 };

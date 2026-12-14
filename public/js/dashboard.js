@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const bieuMauNguoiDung = document.getElementById('bieuMauNguoiDung');
   const nutMoModalDoiMatKhau = document.getElementById('nutMoModalDoiMatKhau');
   const bieuMauDoiMatKhau = document.getElementById('bieuMauDoiMatKhau');
-  const nutXuatCsv = document.getElementById('nutXuatCsv');
+  const nutXuatPdf = document.getElementById('nutXuatPdf');
 
   // DOM Elements Tab 4 Quản lý Phòng học
   const thanBangPhong = document.getElementById('thanBangPhong');
@@ -2054,69 +2054,55 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
-  // 13.2. XUẤT BÁO CÁO CSV (UTF-8 BOM CHUẨN MICROSOFT EXCEL)
+  // 13.2. XUẤT BÁO CÁO PDF (CHUẨN TIẾNG VIỆT & KHÓA CHỐNG CHỈNH SỬA)
   // =========================================================================
-  if (nutXuatCsv) {
-    nutXuatCsv.addEventListener('click', async () => {
+  if (nutXuatPdf) {
+    nutXuatPdf.addEventListener('click', async () => {
+      const trangThaiBanDau = nutXuatPdf.disabled;
+      nutXuatPdf.disabled = true;
       try {
-        const params = new URLSearchParams({
-          trang: '1',
-          so_luong: '1000'
-        });
+        const params = new URLSearchParams();
         if (boLoc.trang_thai) params.append('trang_thai', boLoc.trang_thai);
         if (boLoc.muc_do_uu_tien) params.append('muc_do_uu_tien', boLoc.muc_do_uu_tien);
         if (boLoc.tu_khoa) params.append('tu_khoa', boLoc.tu_khoa);
         if (boLoc.cua_toi) params.append('cua_toi', 'true');
 
-        const phanHoi = await fetch(`/api/yeu-cau?${params.toString()}`);
+        const chuoiTruyVan = params.toString();
+        const duongDan = chuoiTruyVan ? `/api/yeu-cau/xuat-pdf?${chuoiTruyVan}` : '/api/yeu-cau/xuat-pdf';
+        const phanHoi = await fetch(duongDan);
+
         if (!phanHoi.ok) {
-          thongBaoLoi('Không thể tải dữ liệu để xuất');
+          let thongBao = 'Không thể xuất báo cáo PDF';
+          try {
+            const duLieuLoi = await phanHoi.json();
+            if (duLieuLoi?.loi) thongBao = duLieuLoi.loi;
+          } catch (_) {
+            // Bỏ qua lỗi parse JSON nếu phản hồi không phải JSON
+          }
+          if (phanHoi.status === 404) {
+            thongBaoCanhBao(thongBao);
+          } else {
+            thongBaoLoi(thongBao);
+          }
           return;
         }
 
-        const ketQua = await phanHoi.json();
-        const danhSach = Array.isArray(ketQua.duLieu) ? ketQua.duLieu : (ketQua.duLieu?.danhSach || []);
-
-        if (danhSach.length === 0) {
-          thongBaoCanhBao('Không có dữ liệu yêu cầu để xuất');
-          return;
-        }
-
-        const tieuDe = ['Mã yêu cầu', 'Tên thiết bị', 'Phòng', 'Mức ưu tiên', 'Trạng thái', 'KTV phụ trách', 'Ngày tạo', 'Mô tả sự cố', 'Ghi chú KTV'];
-        const hangCsv = [tieuDe.join(',')];
-
-        danhSach.forEach(yc => {
-          const tenKtv = yc.ky_thuat_vien ? yc.ky_thuat_vien.ho_ten : 'Chưa phân công';
-          const dong = [
-            `"${yc.ma_yeu_cau || ''}"`,
-            `"${(yc.ten_thiet_bi || '').replace(/"/g, '""')}"`,
-            `"${(yc.vi_tri_phong || '').replace(/"/g, '""')}"`,
-            `"${layNhanMucUuTien(yc.muc_do_uu_tien).chu}"`,
-            `"${layNhanTrangThai(yc.trang_thai).chu}"`,
-            `"${tenKtv.replace(/"/g, '""')}"`,
-            `"${dinhDangNgayGio(yc.thoi_gian_tao)}"`,
-            `"${(yc.mo_ta_loi || '').replace(/"/g, '""').replace(/\n/g, ' ')}"`,
-            `"${(yc.ghi_chu_ket_qua || '').replace(/"/g, '""').replace(/\n/g, ' ')}"`
-          ];
-          hangCsv.push(dong.join(','));
-        });
-
-        const noiDungCsv = hangCsv.join('\r\n');
-        // Thêm UTF-8 BOM (\uFEFF) để Excel hiển thị đúng dấu tiếng Việt không bị lỗi font
-        const blob = new Blob(['\uFEFF' + noiDungCsv], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
+        const blob = await phanHoi.blob();
         const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
         const homNay = new Date().toISOString().slice(0, 10).replace(/-/g, '');
         link.setAttribute('href', url);
-        link.setAttribute('download', `BaoCao_SuCo_TVU_${homNay}.csv`);
+        link.setAttribute('download', `BaoCao_SuCo_TVU_${homNay}.pdf`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
-        thongBaoThanhCong('Đã xuất file CSV thành công');
+        thongBaoThanhCong('Đã xuất báo cáo PDF thành công');
       } catch (loi) {
-        console.error('Lỗi xuất CSV:', loi);
-        thongBaoLoi('Lỗi khi xuất file CSV');
+        console.error('Lỗi xuất PDF:', loi);
+        thongBaoLoi('Lỗi khi xuất báo cáo PDF');
+      } finally {
+        nutXuatPdf.disabled = trangThaiBanDau;
       }
     });
   }
