@@ -227,18 +227,22 @@ function taoBaoCaoPdfBuffer({ danhSach = [], nguoiXuat = {}, boLoc = {}, thoiDie
       }
 
       // =========================================================================
-      // ĐẦU TRANG HÀNH CHÍNH (ĐẠI HỌC TRÀ VINH)
+      // ĐẦU TRANG (ĐẠI HỌC TRÀ VINH — GỌN GÀNG, KHÔNG QUỐC HIỆU)
       // =========================================================================
       const yDauTrang = 26;
-      doc.font('BeVietnamBold').fontSize(10).fillColor('#1E3A8A')
-        .text('ĐẠI HỌC TRÀ VINH', LE_TRAI, yDauTrang, { width: 320, align: 'left' });
+      doc.font('BeVietnamBold').fontSize(10.5).fillColor('#1E3A8A')
+        .text('ĐẠI HỌC TRÀ VINH', LE_TRAI, yDauTrang, { width: 340, align: 'left' });
       doc.font('BeVietnam').fontSize(8.5).fillColor('#475569')
-        .text('HỆ THỐNG QUẢN LÝ BÁO HỎNG THIẾT BỊ', LE_TRAI, yDauTrang + 14, { width: 320, align: 'left' });
+        .text('HỆ THỐNG QUẢN LÝ BÁO HỎNG THIẾT BỊ', LE_TRAI, yDauTrang + 15, { width: 340, align: 'left' });
 
-      doc.font('BeVietnamBold').fontSize(9).fillColor('#0F172A')
-        .text('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', LE_TRAI + CHIEU_RONG_NOI_DUNG - 280, yDauTrang, { width: 280, align: 'center' });
-      doc.font('BeVietnam').fontSize(8.5).fillColor('#475569')
-        .text('Độc lập - Tự do - Hạnh phúc', LE_TRAI + CHIEU_RONG_NOI_DUNG - 280, yDauTrang + 14, { width: 280, align: 'center' });
+      const tenNguoiXuat = lamSachChuoiPdf(nguoiXuat.ho_ten, 'Hệ thống');
+      const vaiTroNguoiXuat = NHAN_VAI_TRO[nguoiXuat.vai_tro] || nguoiXuat.vai_tro || '';
+      const chuoiNguoiXuat = vaiTroNguoiXuat ? `${tenNguoiXuat} (${vaiTroNguoiXuat})` : tenNguoiXuat;
+
+      doc.font('BeVietnam').fontSize(8.2).fillColor('#475569')
+        .text(`Ngày xuất: ${dinhDangNgayGioVn(thoiDiemXuat)}`, LE_TRAI + CHIEU_RONG_NOI_DUNG - 280, yDauTrang + 1, { width: 280, align: 'right' });
+      doc.font('BeVietnam').fontSize(8.2).fillColor('#475569')
+        .text(`Người lập: ${chuoiNguoiXuat}`, LE_TRAI + CHIEU_RONG_NOI_DUNG - 280, yDauTrang + 15, { width: 280, align: 'right' });
 
       doc.moveTo(LE_TRAI, yDauTrang + 31)
         .lineTo(LE_TRAI + CHIEU_RONG_NOI_DUNG, yDauTrang + 31)
@@ -247,84 +251,68 @@ function taoBaoCaoPdfBuffer({ danhSach = [], nguoiXuat = {}, boLoc = {}, thoiDie
         .stroke();
 
       doc.font('BeVietnamBold').fontSize(13.5).fillColor('#0F172A')
-        .text('BÁO CÁO TỔNG HỢP & THỐNG KÊ SỰ CỐ THIẾT BỊ', LE_TRAI, yDauTrang + 39, {
+        .text('BÁO CÁO TỔNG HỢP & THỐNG KÊ SỰ CỐ THIẾT BỊ', LE_TRAI, yDauTrang + 40, {
           width: CHIEU_RONG_NOI_DUNG,
           align: 'center'
         });
 
-      const tenNguoiXuat = lamSachChuoiPdf(nguoiXuat.ho_ten, 'Hệ thống');
-      const vaiTroNguoiXuat = NHAN_VAI_TRO[nguoiXuat.vai_tro] || nguoiXuat.vai_tro || '';
-      const chuoiNguoiXuat = vaiTroNguoiXuat ? `${tenNguoiXuat} (${vaiTroNguoiXuat})` : tenNguoiXuat;
-      const chuoiThongTin = `Thời gian xuất: ${dinhDangNgayGioVn(thoiDiemXuat)}   |   Người xuất: ${chuoiNguoiXuat}   |   Phạm vi: ${taoMoTaBoLoc(boLoc)}`;
-
-      doc.font('BeVietnam').fontSize(8.2).fillColor('#475569')
-        .text(chuoiThongTin, LE_TRAI, yDauTrang + 59, {
+      doc.font('BeVietnam').fontSize(8.5).fillColor('#475569')
+        .text(`Phạm vi: ${taoMoTaBoLoc(boLoc)}`, LE_TRAI, yDauTrang + 60, {
           width: CHIEU_RONG_NOI_DUNG,
           align: 'center'
         });
 
       // =========================================================================
-      // PHẦN I: TỔNG QUAN & CHỈ SỐ HIỆU SUẤT XỬ LÝ (SLA / MTTR)
+      // PHẦN I: TỔNG QUAN & HIỆU SUẤT XỬ LÝ
       // =========================================================================
-      let yHienTai = veTieuDeMuc('I. TỔNG QUAN & CHỈ SỐ HIỆU SUẤT XỬ LÝ (SLA / MTTR)', yDauTrang + 76);
+      let yHienTai = veTieuDeMuc('I. TỔNG QUAN & HIỆU SUẤT XỬ LÝ', yDauTrang + 78);
 
-      // Hàng 1: 5 thẻ đếm trạng thái
-      const cacTheTrangThai = [
-        { nhan: 'Tổng yêu cầu', giaTri: thongKe.demTrangThai.tong, mauChu: '#1E3A8A', mauNen: '#EFF6FF', mauVien: '#BFDBFE' },
-        { nhan: 'Chờ tiếp nhận', giaTri: thongKe.demTrangThai.CHO_XU_LY, mauChu: '#B45309', mauNen: '#FFFBEB', mauVien: '#FDE68A' },
-        { nhan: 'Đang xử lý', giaTri: thongKe.demTrangThai.DANG_XU_LY, mauChu: '#1D4ED8', mauNen: '#EFF6FF', mauVien: '#BFDBFE' },
-        { nhan: 'Đã hoàn thành', giaTri: thongKe.demTrangThai.HOAN_THANH, mauChu: '#047857', mauNen: '#ECFDF5', mauVien: '#A7F3D0' },
-        { nhan: 'Đã hủy', giaTri: thongKe.demTrangThai.HUY, mauChu: '#B91C1C', mauNen: '#FEF2F2', mauVien: '#FECACA' }
-      ];
+      // Thanh tóm tắt trạng thái gọn nhẹ (1 dòng)
+      const chieuCaoThanh = 24;
+      doc.save();
+      doc.roundedRect(LE_TRAI, yHienTai, CHIEU_RONG_NOI_DUNG, chieuCaoThanh, 4)
+        .fillAndStroke('#F8FAFC', '#E2E8F0');
+      const chuoiTrangThai = `Tổng yêu cầu: ${thongKe.demTrangThai.tong}     |     Chờ tiếp nhận: ${thongKe.demTrangThai.CHO_XU_LY}     |     Đang xử lý: ${thongKe.demTrangThai.DANG_XU_LY}     |     Đã hoàn thành: ${thongKe.demTrangThai.HOAN_THANH}     |     Đã hủy: ${thongKe.demTrangThai.HUY}`;
+      doc.font('BeVietnamBold').fontSize(8.4).fillColor('#1E293B')
+        .text(chuoiTrangThai, LE_TRAI + 12, yHienTai + 6.5, {
+          width: CHIEU_RONG_NOI_DUNG - 24,
+          align: 'center'
+        });
+      doc.restore();
 
+      yHienTai += chieuCaoThanh + 8;
+
+      // 4 thẻ chỉ số hiệu suất gọn gàng
       const khoangCachThe = 10;
-      const chieuRongThe5 = (CHIEU_RONG_NOI_DUNG - khoangCachThe * 4) / 5;
-      const chieuCaoThe5 = 32;
-
-      cacTheTrangThai.forEach((the, chiSo) => {
-        const xThe = LE_TRAI + chiSo * (chieuRongThe5 + khoangCachThe);
-        doc.save();
-        doc.roundedRect(xThe, yHienTai, chieuRongThe5, chieuCaoThe5, 4)
-          .fillAndStroke(the.mauNen, the.mauVien);
-        doc.font('BeVietnam').fontSize(7.5).fillColor('#475569')
-          .text(the.nhan, xThe + 8, yHienTai + 4, { width: chieuRongThe5 - 16 });
-        doc.font('BeVietnamBold').fontSize(11).fillColor(the.mauChu)
-          .text(String(the.giaTri), xThe + 8, yHienTai + 15, { width: chieuRongThe5 - 16 });
-        doc.restore();
-      });
-
-      yHienTai += chieuCaoThe5 + 8;
-
-      // Hàng 2: 4 thẻ KPI hiệu suất SLA / MTTR
       const cacTheKpi = [
         {
           nhan: 'Tỷ lệ hoàn thành sự cố',
           giaTri: `${thongKe.tiLeHoanThanh}%`,
-          moTa: `${thongKe.demTrangThai.HOAN_THANH} / ${thongKe.demTrangThai.tong} yêu cầu đã khắc phục xong`,
+          moTa: `${thongKe.demTrangThai.HOAN_THANH} / ${thongKe.demTrangThai.tong} yêu cầu đã khắc phục`,
           mauChu: '#047857'
         },
         {
           nhan: 'Tỷ lệ tiếp nhận đúng hạn (<= 30 phút)',
           giaTri: `${thongKe.sla.tiLeTiepNhanDungHanPhanTram}%`,
-          moTa: `${thongKe.sla.soLuongTiepNhanDungHan} / ${thongKe.sla.soLuongCoPhanHoi} yêu cầu đạt cam kết SLA`,
+          moTa: `${thongKe.sla.soLuongTiepNhanDungHan} / ${thongKe.sla.soLuongCoPhanHoi} yêu cầu tiếp nhận kịp thời`,
           mauChu: '#1D4ED8'
         },
         {
           nhan: 'Thời gian tiếp nhận trung bình',
           giaTri: thongKe.sla.thoiGianPhanHoiDinhDang,
-          moTa: 'Từ lúc gửi yêu cầu đến khi KTV nhận',
+          moTa: 'Từ lúc gửi đến khi KTV tiếp nhận',
           mauChu: '#0F172A'
         },
         {
-          nhan: 'Thời gian xử lý trung bình (MTTR)',
+          nhan: 'Thời gian xử lý trung bình',
           giaTri: `Tổng: ${thongKe.sla.thoiGianKhacPhucTrungBinhGio}g  |  Sửa: ${thongKe.sla.thoiGianSuaChuaThucTeTrungBinhGio}g`,
-          moTa: 'Tổng giải quyết / Thời gian KTV sửa thực tế',
+          moTa: 'Tổng giải quyết / Thời gian sửa thực tế',
           mauChu: '#1E3A8A'
         }
       ];
 
       const chieuRongThe4 = (CHIEU_RONG_NOI_DUNG - khoangCachThe * 3) / 4;
-      const chieuCaoThe4 = 44;
+      const chieuCaoThe4 = 42;
 
       cacTheKpi.forEach((the, chiSo) => {
         const xThe = LE_TRAI + chiSo * (chieuRongThe4 + khoangCachThe);
@@ -333,19 +321,19 @@ function taoBaoCaoPdfBuffer({ danhSach = [], nguoiXuat = {}, boLoc = {}, thoiDie
           .fillAndStroke('#FFFFFF', '#CBD5E1');
         doc.font('BeVietnam').fontSize(7.4).fillColor('#475569')
           .text(the.nhan, xThe + 8, yHienTai + 5, { width: chieuRongThe4 - 16 });
-        doc.font('BeVietnamBold').fontSize(10.2).fillColor(the.mauChu)
+        doc.font('BeVietnamBold').fontSize(10).fillColor(the.mauChu)
           .text(the.giaTri, xThe + 8, yHienTai + 16, { width: chieuRongThe4 - 16 });
         doc.font('BeVietnam').fontSize(7).fillColor('#64748B')
-          .text(the.moTa, xThe + 8, yHienTai + 31, { width: chieuRongThe4 - 16 });
+          .text(the.moTa, xThe + 8, yHienTai + 30, { width: chieuRongThe4 - 16 });
         doc.restore();
       });
 
       yHienTai += chieuCaoThe4 + 14;
 
       // =========================================================================
-      // PHẦN II: THỐNG KÊ PHÂN TÍCH (TOP PHÒNG, DANH MỤC, KỸ THUẬT VIÊN)
+      // PHẦN II: THỐNG KÊ THEO PHÒNG HỌC, DANH MỤC
       // =========================================================================
-      yHienTai = veTieuDeMuc('II. THỐNG KÊ PHÂN TÍCH THEO PHÒNG HỌC, DANH MỤC & KỸ THUẬT VIÊN', yHienTai);
+      yHienTai = veTieuDeMuc('II. THỐNG KÊ THEO PHÒNG HỌC, DANH MỤC', yHienTai);
 
       function veBangThongKeNho({ x, y, rong, tieuDeBang, cacCotNho, duLieu }) {
         let yCurr = y;
@@ -403,27 +391,24 @@ function taoBaoCaoPdfBuffer({ danhSach = [], nguoiXuat = {}, boLoc = {}, thoiDie
 
       const khoangCachCot = 14;
       const rongMoiCot = (CHIEU_RONG_NOI_DUNG - khoangCachCot) / 2; // ~379.94pt
-      const rongSttNho = 28;
-      const rongSlNho = 62;
-      const rongTiLeNho = 58;
-      const rongTenNho = rongMoiCot - rongSttNho - rongSlNho - rongTiLeNho;
+      const rongSttNho = 32;
+      const rongSlNho = 78;
+      const rongTenNho = rongMoiCot - rongSttNho - rongSlNho;
 
       const yTrai = veBangThongKeNho({
         x: LE_TRAI,
         y: yHienTai,
         rong: rongMoiCot,
-        tieuDeBang: '1. Top 5 Phòng phát sinh sự cố nhiều nhất',
+        tieuDeBang: '1. Các phòng học xảy ra sự cố nhiều nhất',
         cacCotNho: [
           { khoa: 'stt', tieuDe: 'STT', rong: rongSttNho, canLe: 'center' },
           { khoa: 'ten', tieuDe: 'Phòng học / Khu vực', rong: rongTenNho, canLe: 'left' },
-          { khoa: 'soLuong', tieuDe: 'Số sự cố', rong: rongSlNho, canLe: 'center', dam: true },
-          { khoa: 'tiLe', tieuDe: 'Tỷ lệ', rong: rongTiLeNho, canLe: 'center' }
+          { khoa: 'soLuong', tieuDe: 'Số sự cố', rong: rongSlNho, canLe: 'center', dam: true }
         ],
         duLieu: thongKe.topPhong.map((p, i) => ({
           stt: i + 1,
           ten: p.ten,
-          soLuong: p.soLuong,
-          tiLe: `${p.tiLe}%`
+          soLuong: p.soLuong
         }))
       });
 
@@ -431,53 +416,20 @@ function taoBaoCaoPdfBuffer({ danhSach = [], nguoiXuat = {}, boLoc = {}, thoiDie
         x: LE_TRAI + rongMoiCot + khoangCachCot,
         y: yHienTai,
         rong: rongMoiCot,
-        tieuDeBang: '2. Phân bổ sự cố theo Danh mục thiết bị',
+        tieuDeBang: '2. Sự cố theo danh mục thiết bị',
         cacCotNho: [
           { khoa: 'stt', tieuDe: 'STT', rong: rongSttNho, canLe: 'center' },
           { khoa: 'ten', tieuDe: 'Danh mục thiết bị', rong: rongTenNho, canLe: 'left' },
-          { khoa: 'soLuong', tieuDe: 'Số sự cố', rong: rongSlNho, canLe: 'center', dam: true },
-          { khoa: 'tiLe', tieuDe: 'Tỷ lệ', rong: rongTiLeNho, canLe: 'center' }
+          { khoa: 'soLuong', tieuDe: 'Số sự cố', rong: rongSlNho, canLe: 'center', dam: true }
         ],
         duLieu: thongKe.topDanhMuc.map((dm, i) => ({
           stt: i + 1,
           ten: dm.ten,
-          soLuong: dm.soLuong,
-          tiLe: `${dm.tiLe}%`
+          soLuong: dm.soLuong
         }))
       });
 
-      yHienTai = Math.max(yTrai, yPhai) + 12;
-
-      // Bảng 3: Khối lượng xử lý theo Kỹ thuật viên
-      const chieuCaoBangKtv = 14 + 19 + Math.max(thongKe.thongKeKtv.length, 1) * 18 + 6;
-      yHienTai = damBaoChoTrong(chieuCaoBangKtv, yHienTai);
-
-      const rongKtvStt = 34;
-      const rongKtvSo = 110;
-      const rongKtvTen = CHIEU_RONG_NOI_DUNG - rongKtvStt - rongKtvSo * 4;
-
-      yHienTai = veBangThongKeNho({
-        x: LE_TRAI,
-        y: yHienTai,
-        rong: CHIEU_RONG_NOI_DUNG,
-        tieuDeBang: '3. Khối lượng xử lý theo Kỹ thuật viên phụ trách',
-        cacCotNho: [
-          { khoa: 'stt', tieuDe: 'STT', rong: rongKtvStt, canLe: 'center' },
-          { khoa: 'ten', tieuDe: 'Kỹ thuật viên phụ trách', rong: rongKtvTen, canLe: 'left', dam: true },
-          { khoa: 'tong', tieuDe: 'Tổng phụ trách', rong: rongKtvSo, canLe: 'center', dam: true },
-          { khoa: 'hoanThanh', tieuDe: 'Đã hoàn thành', rong: rongKtvSo, canLe: 'center' },
-          { khoa: 'dangXuLy', tieuDe: 'Đang xử lý', rong: rongKtvSo, canLe: 'center' },
-          { khoa: 'tiLe', tieuDe: 'Tỷ lệ hoàn thành', rong: rongKtvSo, canLe: 'center' }
-        ],
-        duLieu: thongKe.thongKeKtv.map((ktv, i) => ({
-          stt: i + 1,
-          ten: ktv.ten,
-          tong: ktv.tong,
-          hoanThanh: ktv.hoanThanh,
-          dangXuLy: ktv.dangXuLy,
-          tiLe: `${ktv.tiLeHoanThanh}%`
-        }))
-      }) + 14;
+      yHienTai = Math.max(yTrai, yPhai) + 14;
 
       // =========================================================================
       // PHẦN III: DANH SÁCH CHI TIẾT YÊU CẦU BÁO HỎNG
