@@ -65,14 +65,15 @@ async function khoiTaoDuLieuMau() {
   });
   console.log('✅ Đã tạo/cập nhật 2 tài khoản KTV:', ktv1.tai_khoan, ktv2.tai_khoan);
 
-  // 3. Khởi tạo Danh mục thiết bị
+  // 3. Khởi tạo Danh mục thiết bị (7 danh mục chuẩn TVU)
   const danhMucMau = [
-    { ten_loai: 'Máy chiếu (Projector)', bieu_tuong: 'projector', mo_ta: 'Máy chiếu lớp học, hội trường' },
-    { ten_loai: 'Máy tính để bàn (PC)', bieu_tuong: 'desktop', mo_ta: 'Máy tính phòng thực hành, bàn giáo viên' },
-    { ten_loai: 'Điều hòa / Máy lạnh', bieu_tuong: 'air-conditioner', mo_ta: 'Hệ thống làm mát phòng học' },
-    { ten_loai: 'Thiết bị mạng (Wifi/Switch)', bieu_tuong: 'wifi', mo_ta: 'Access Point, dây mạng LAN' },
-    { ten_loai: 'Âm thanh (Mic/Loa)', bieu_tuong: 'speaker', mo_ta: 'Micro không dây, dàn amply phòng học' },
-    { ten_loai: 'Khác', bieu_tuong: 'other', mo_ta: 'Bóng đèn, quạt trần, ổ cắm điện...' }
+    { ten_loai: 'Máy chiếu & Màn chiếu', bieu_tuong: 'projector', mo_ta: 'Máy chiếu, màn chiếu, remote và cáp kết nối HDMI/VGA' },
+    { ten_loai: 'Điều hòa & Máy lạnh', bieu_tuong: 'air-conditioner', mo_ta: 'Máy lạnh, điều hòa nhiệt độ, remote điều hòa phòng học và hội trường' },
+    { ten_loai: 'Máy tính & Ngoại vi', bieu_tuong: 'desktop', mo_ta: 'Máy tính để bàn (PC), màn hình, bàn phím, chuột phòng máy và bàn giảng viên' },
+    { ten_loai: 'Hệ thống Âm thanh', bieu_tuong: 'speaker', mo_ta: 'Loa, micro có dây/không dây, amply và bộ trộn âm thanh' },
+    { ten_loai: 'Thiết bị Mạng & Internet', bieu_tuong: 'wifi', mo_ta: 'Bộ phát Wifi (Access Point), Switch, ổ cắm và dây mạng LAN' },
+    { ten_loai: 'Hệ thống Điện, Đèn & Quạt', bieu_tuong: 'electric', mo_ta: 'Bóng đèn chiếu sáng, quạt trần, quạt treo, ổ cắm, công tắc, aptomat' },
+    { ten_loai: 'Cơ sở vật chất khác', bieu_tuong: 'other', mo_ta: 'Bàn ghế, bảng viết, cửa, khóa và các thiết bị phát sinh khác' }
   ];
 
   for (const dm of danhMucMau) {

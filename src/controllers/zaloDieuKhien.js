@@ -9,6 +9,7 @@ const {
   taoMaYeuCau,
   dinhDangTrangThai,
   chuanHoaLenhZalo,
+  taoMenuChonThietBiZalo,
   nhanDienDanhMucThietBi,
   chuanHoaTenPhong,
   tuDongGanMucDoUuTien,
@@ -764,18 +765,15 @@ async function tiepNhanWebhookZalo(req, res) {
         }
 
         await khoiTaoPhienMoi(chatId);
-        await guiTinNhanZalo(
-          chatId,
-          `BƯỚC 1/4 - CHỌN THIẾT BỊ BÁO HỎNG:\n` +
-          `Hãy chọn (từ 1 đến 6) tương ứng với loại thiết bị\n` +
-          `1. Máy chiếu\n` +
-          `2. Máy tính / Màn hình\n` +
-          `3. Máy lạnh\n` +
-          `4. Âm thanh (Micro, Loa)\n` +
-          `5. Hệ thống Điện / Đèn / Quạt\n` +
-          `6. Thiết bị Mạng (Wifi, Switch) / Khác\n` +
-          `(💡 Gõ huyyeucau nếu muốn thoát)`
-        );
+        let danhSachDanhMucMenu = [];
+        try {
+          danhSachDanhMucMenu = await prisma.danh_muc_thiet_bi.findMany({
+            orderBy: { ma_danh_muc: 'asc' }
+          });
+        } catch (e) {
+          console.warn('⚠️ Lỗi tải menu danh mục từ DB:', e.message);
+        }
+        await guiTinNhanZalo(chatId, taoMenuChonThietBiZalo(danhSachDanhMucMenu));
       } else {
         await guiOnboardingTinNhan(chatId, true);
       }
@@ -966,29 +964,28 @@ async function tiepNhanWebhookZalo(req, res) {
 
       // Tự động chuyển buoc_hien_tai = 1 và gửi ngay Menu chọn thiết bị Bước 1/4
       await capNhatPhien(chatId, 1, {});
-      await guiTinNhanZalo(
-        chatId,
-        `BƯỚC 1/4 - CHỌN THIẾT BỊ BÁO HỎNG:\n` +
-        `Hãy chọn (từ 1 đến 6) tương ứng với loại thiết bị\n` +
-        `1. Máy chiếu\n` +
-        `2. Máy tính / Màn hình\n` +
-        `3. Máy lạnh\n` +
-        `4. Âm thanh (Micro, Loa)\n` +
-        `5. Hệ thống Điện / Đèn / Quạt\n` +
-        `6. Thiết bị Mạng (Wifi, Switch) / Khác\n` +
-        `(💡 Gõ huyyeucau nếu muốn thoát)`
-      );
+      let danhSachDanhMucMenu = [];
+      try {
+        danhSachDanhMucMenu = await prisma.danh_muc_thiet_bi.findMany({
+          orderBy: { ma_danh_muc: 'asc' }
+        });
+      } catch (e) {
+        console.warn('⚠️ Lỗi tải menu danh mục từ DB:', e.message);
+      }
+      await guiTinNhanZalo(chatId, taoMenuChonThietBiZalo(danhSachDanhMucMenu));
       return;
     }
 
     if (phien.buoc_hien_tai === 1) {
       if (!vanBan) {
-        await guiTinNhanZalo(chatId, 'Vui lòng gõ số (1-6) hoặc nhập tên thiết bị:');
+        await guiTinNhanZalo(chatId, 'Vui lòng gõ số thứ tự hoặc nhập tên thiết bị:');
         return;
       }
       let danhSachDanhMuc = [];
       try {
-        danhSachDanhMuc = await prisma.danh_muc_thiet_bi.findMany();
+        danhSachDanhMuc = await prisma.danh_muc_thiet_bi.findMany({
+          orderBy: { ma_danh_muc: 'asc' }
+        });
       } catch (e) {
         console.warn('⚠️ Lỗi lấy danh mục thiết bị từ DB:', e.message);
       }

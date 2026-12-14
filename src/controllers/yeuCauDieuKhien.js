@@ -71,6 +71,7 @@ function xayDungDieuKienLocYeuCau(query = {}, nguoiDung = null) {
   const {
     trang_thai,
     muc_do_uu_tien,
+    ma_danh_muc,
     phong,
     tu_ngay,
     den_ngay,
@@ -97,6 +98,14 @@ function xayDungDieuKienLocYeuCau(query = {}, nguoiDung = null) {
     }
     dieuKienLoc.muc_do_uu_tien = mucUuTienChuan;
     thongTinLoc.muc_do_uu_tien = mucUuTienChuan;
+  }
+
+  if (ma_danh_muc !== undefined && String(ma_danh_muc).trim() !== '') {
+    if (!/^\d{1,9}$/.test(String(ma_danh_muc).trim())) {
+      return { loi: 'Mã danh mục lọc không hợp lệ' };
+    }
+    dieuKienLoc.ma_danh_muc = parseInt(String(ma_danh_muc).trim(), 10);
+    thongTinLoc.ma_danh_muc = dieuKienLoc.ma_danh_muc;
   }
 
   if (phong) {

@@ -129,24 +129,32 @@ function chuanHoaLenhZalo(vanBan) {
 // =========================================================================
 
 const TEN_DANH_MUC_CHUAN = {
-  1: 'Máy chiếu / Màn chiếu',
-  2: 'Máy tính để bàn (PC) / Màn hình',
-  3: 'Điều hòa / Máy lạnh',
-  4: 'Âm thanh (Micro, Loa, Amply)',
-  5: 'Hệ thống Điện / Đèn / Quạt',
-  6: 'Thiết bị Mạng (Wifi, Switch) / Khác'
+  1: 'Máy chiếu & Màn chiếu',
+  2: 'Điều hòa & Máy lạnh',
+  3: 'Máy tính & Ngoại vi',
+  4: 'Hệ thống Âm thanh',
+  5: 'Thiết bị Mạng & Internet',
+  6: 'Cơ sở vật chất khác',
+  7: 'Hệ thống Điện, Đèn & Quạt'
 };
 
 const TU_DIEN_DANH_MUC = [
   {
-    nhom: 1, // Máy chiếu
+    nhom: 1, // Máy chiếu & Màn chiếu
     tuKhoa: [
       'man hinh chieu', 'may chieu', 'man chieu', 'chieu', 'projector',
       'bong chieu', 'remote chieu', 'day hdmi', 'day vga', 'cap chieu', 'may chiu'
     ]
   },
   {
-    nhom: 2, // Máy tính / PC
+    nhom: 2, // Điều hòa & Máy lạnh
+    tuKhoa: [
+      'remote dieu hoa', 'remote lanh', 'chay nuoc may lanh', 'dieu hoa nhiet do',
+      'dieu hoa', 'may lanh', 'lanh', 'ac', 'aircon', 'cuc lanh', 'cuc nong'
+    ]
+  },
+  {
+    nhom: 3, // Máy tính & Ngoại vi
     tuKhoa: [
       'may vi tinh', 'may tinh ban', 'may tram', 'may tinh', 'thung may',
       'ban phim', 'keyboard', 'chuot', 'mouse', 'pc', 'man hinh', 'lcd',
@@ -154,41 +162,40 @@ const TU_DIEN_DANH_MUC = [
     ]
   },
   {
-    nhom: 3, // Điều hòa / Máy lạnh
-    tuKhoa: [
-      'remote dieu hoa', 'remote lanh', 'chay nuoc may lanh', 'dieu hoa nhiet do',
-      'dieu hoa', 'may lanh', 'lanh', 'ac', 'aircon', 'cuc lanh', 'cuc nong'
-    ]
-  },
-  {
-    nhom: 4, // Âm thanh
+    nhom: 4, // Hệ thống Âm thanh
     tuKhoa: [
       'mic khong day', 'khong keu', 'hu mic', 'am thanh', 'micro', 'mic',
       'loa', 'amply', 'ampli', 'mixer'
     ]
   },
   {
-    nhom: 5, // Điện / Đèn / Quạt
+    nhom: 5, // Thiết bị Mạng & Internet
+    tuKhoa: [
+      'day mang', 'cap mang', 'mat mang', 'rot mang', 'mang', 'wifi',
+      'internet', 'switch', 'router', 'modem', 'rj45', 'access point'
+    ]
+  },
+  {
+    nhom: 7, // Hệ thống Điện, Đèn & Quạt
     tuKhoa: [
       'bong den', 'den tuyp', 'den led', 'quat tran', 'quat treo', 'o cam',
       'cong tac', 'cau dao', 'aptomat', 'mat dien', 'chap dien', 'dien', 'den', 'quat', 'cb'
     ]
   },
   {
-    nhom: 6, // Mạng / Khác
+    nhom: 6, // Cơ sở vật chất khác
     tuKhoa: [
-      'day mang', 'cap mang', 'mat mang', 'rot mang', 'khoa cua', 'ban ghe',
-      'mang', 'wifi', 'internet', 'switch', 'router', 'modem', 'rj45', 'cua', 'bang'
+      'khoa cua', 'ban ghe', 'cua', 'bang', 'rem', 'khac'
     ]
   }
 ];
 
 /**
- * Tìm ma_danh_muc trong CSDL tương ứng với nhóm (1..6)
+ * Tìm ma_danh_muc trong CSDL tương ứng với nhóm chuẩn (1..7)
  */
 function layMaDanhMucTheoNhom(soNhom, danhSachDanhMucDB = []) {
   if (!Array.isArray(danhSachDanhMucDB) || danhSachDanhMucDB.length === 0) {
-    const BAN_DO_MAC_DINH = { 1: 1, 2: 3, 3: 2, 4: 4, 5: 8, 6: 6 };
+    const BAN_DO_MAC_DINH = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 6, 6: 8, 7: 9 };
     return BAN_DO_MAC_DINH[soNhom] || 8;
   }
 
@@ -205,19 +212,23 @@ function layMaDanhMucTheoNhom(soNhom, danhSachDanhMucDB = []) {
       dm = timTheoTuKhoa(['chieu', 'projector']);
       break;
     case 2:
-      dm = timTheoTuKhoa(['may tinh', 'pc', 'desktop']);
+      dm = timTheoTuKhoa(['dieu hoa', 'may lanh', 'air-conditioner']);
       break;
     case 3:
-      dm = timTheoTuKhoa(['dieu hoa', 'may lanh', 'air-conditioner']);
+      dm = timTheoTuKhoa(['may tinh', 'pc', 'desktop', 'ngoai vi']);
       break;
     case 4:
       dm = timTheoTuKhoa(['am thanh', 'loa', 'micro', 'speaker']);
       break;
     case 5:
-      dm = timTheoTuKhoa(['dien', 'den', 'quat']) || timTheoTuKhoa(['khac', 'other']);
+      dm = timTheoTuKhoa(['mang', 'wifi', 'internet', 'switch']);
+      break;
+    case 7:
+      dm = timTheoTuKhoa(['dien', 'den', 'quat', 'electric']) || timTheoTuKhoa(['khac', 'other']);
       break;
     case 6:
-      dm = timTheoTuKhoa(['mang', 'wifi', 'switch']) || timTheoTuKhoa(['khac', 'other']);
+    default:
+      dm = timTheoTuKhoa(['khac', 'other', 'co so vat chat']);
       break;
   }
 
@@ -227,9 +238,28 @@ function layMaDanhMucTheoNhom(soNhom, danhSachDanhMucDB = []) {
 }
 
 /**
- * Nhận diện danh mục thiết bị kép (Số 1..6 hoặc Chữ tự do với từ điển mở rộng)
- * @param {string} vanBanNhap 
- * @param {Array} danhSachDanhMucDB 
+ * Tạo nội dung Menu Bước 1/4 Zalo Bot đọc động từ danh sách danh mục trong CSDL
+ * @param {Array} danhSachDanhMucDB
+ * @returns {string}
+ */
+function taoMenuChonThietBiZalo(danhSachDanhMucDB = []) {
+  const danhSachHienThi = Array.isArray(danhSachDanhMucDB) && danhSachDanhMucDB.length > 0
+    ? danhSachDanhMucDB.map((dm, idx) => `${idx + 1}. ${dm.ten_loai}`)
+    : Object.entries(TEN_DANH_MUC_CHUAN).map(([so, ten]) => `${so}. ${ten}`);
+
+  const tongSo = danhSachHienThi.length;
+  return (
+    `BƯỚC 1/4 - CHỌN THIẾT BỊ BÁO HỎNG:\n` +
+    `Hãy chọn (từ 1 đến ${tongSo}) tương ứng với loại thiết bị hoặc gõ tên thiết bị:\n` +
+    `${danhSachHienThi.join('\n')}\n` +
+    `(💡 Gõ huyyeucau nếu muốn thoát)`
+  );
+}
+
+/**
+ * Nhận diện danh mục thiết bị kép (Số 1..N theo thứ tự DB hoặc Chữ tự do không phân biệt hoa/thường/dấu)
+ * @param {string} vanBanNhap
+ * @param {Array} danhSachDanhMucDB
  * @returns {{ ma_danh_muc: number, ten_thiet_bi: string, nhom: number }}
  */
 function nhanDienDanhMucThietBi(vanBanNhap, danhSachDanhMucDB = []) {
@@ -244,20 +274,46 @@ function nhanDienDanhMucThietBi(vanBanNhap, danhSachDanhMucDB = []) {
   const str = String(vanBanNhap).trim();
   const khongDau = boDau(str).toLowerCase();
 
-  // TH1: Nhập số ở đầu câu (1-6) kèm hoặc không kèm tên chi tiết
-  const khopSo = str.match(/^\s*([1-6])(?:\s*[-.:)]?\s*(.*))?$/);
+  // TH1: Nhập số ở đầu câu (1..N) kèm hoặc không kèm tên chi tiết
+  const khopSo = str.match(/^\s*(\d{1,2})(?:\s*[-.:)]?\s*(.*))?$/);
   if (khopSo) {
-    const soNhom = parseInt(khopSo[1], 10);
+    const soThuTu = parseInt(khopSo[1], 10);
     const chiTiet = khopSo[2] ? khopSo[2].trim() : '';
-    const tenThietBi = chiTiet || TEN_DANH_MUC_CHUAN[soNhom];
-    return {
-      ma_danh_muc: layMaDanhMucTheoNhom(soNhom, danhSachDanhMucDB),
-      ten_thiet_bi: tenThietBi,
-      nhom: soNhom
-    };
+
+    if (Array.isArray(danhSachDanhMucDB) && danhSachDanhMucDB.length > 0) {
+      if (soThuTu >= 1 && soThuTu <= danhSachDanhMucDB.length) {
+        const dmChon = danhSachDanhMucDB[soThuTu - 1];
+        return {
+          ma_danh_muc: dmChon.ma_danh_muc,
+          ten_thiet_bi: chiTiet || dmChon.ten_loai,
+          nhom: soThuTu
+        };
+      }
+    } else if (soThuTu >= 1 && soThuTu <= 7) {
+      return {
+        ma_danh_muc: layMaDanhMucTheoNhom(soThuTu, danhSachDanhMucDB),
+        ten_thiet_bi: chiTiet || TEN_DANH_MUC_CHUAN[soThuTu],
+        nhom: soThuTu
+      };
+    }
   }
 
-  // TH2: Nhập chữ tự do -> quét qua bộ từ điển mở rộng
+  // TH2a: Khớp trực tiếp theo tên danh mục động trong CSDL (hỗ trợ danh mục Admin tự thêm mới)
+  if (Array.isArray(danhSachDanhMucDB) && danhSachDanhMucDB.length > 0) {
+    const dmKhopTen = danhSachDanhMucDB.find((dm) => {
+      const tenLoaiKd = boDau(dm.ten_loai);
+      return tenLoaiKd && (khongDau === tenLoaiKd || khongDau.includes(tenLoaiKd) || (khongDau.length >= 4 && tenLoaiKd.includes(khongDau)));
+    });
+    if (dmKhopTen) {
+      return {
+        ma_danh_muc: dmKhopTen.ma_danh_muc,
+        ten_thiet_bi: str,
+        nhom: danhSachDanhMucDB.indexOf(dmKhopTen) + 1
+      };
+    }
+  }
+
+  // TH2b: Nhập chữ tự do -> quét qua bộ từ điển mở rộng (không phân biệt hoa/thường/dấu)
   for (const item of TU_DIEN_DANH_MUC) {
     for (const tk of item.tuKhoa) {
       if (tk.length <= 3) {
@@ -281,7 +337,7 @@ function nhanDienDanhMucThietBi(vanBanNhap, danhSachDanhMucDB = []) {
     }
   }
 
-  // Không khớp bất kỳ từ khóa nào -> xếp vào nhóm 6 (Khác)
+  // Không khớp bất kỳ từ khóa nào -> xếp vào nhóm Cơ sở vật chất khác
   return {
     ma_danh_muc: layMaDanhMucTheoNhom(6, danhSachDanhMucDB),
     ten_thiet_bi: str,
@@ -475,6 +531,7 @@ module.exports = {
   chuanHoaLenhZalo,
   TEN_DANH_MUC_CHUAN,
   TU_DIEN_DANH_MUC,
+  taoMenuChonThietBiZalo,
   nhanDienDanhMucThietBi,
   chuanHoaTenPhong,
   tuDongGanMucDoUuTien,

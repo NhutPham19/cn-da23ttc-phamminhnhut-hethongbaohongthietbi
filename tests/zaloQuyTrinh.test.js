@@ -50,34 +50,34 @@ test('zaloQuyTrinh: Bước 1 nhận diện đúng cả số (1..6) lẫn chữ 
     { ma_danh_muc: 5, ten_loai: 'Thiết bị khác' }
   ];
 
-  // 1. Gõ số 1 thuần túy -> Tự lấy tên chuẩn
+  // 1. Gõ số 1 thuần túy -> Tự lấy tên danh mục từ DB
   const kq1 = nhanDienDanhMucThietBi('1', danhMucMau);
-  assert.equal(kq1.nhom, 1);
-  assert.equal(kq1.ten_thiet_bi, 'Máy chiếu / Màn chiếu');
+  assert.equal(kq1.ma_danh_muc, 1);
+  assert.equal(kq1.ten_thiet_bi, 'Máy chiếu');
 
-  // 2. Gõ số 2 kèm tên chi tiết -> Lấy nhóm 2 và tên người dùng gõ
+  // 2. Gõ số 2 kèm tên chi tiết -> Lấy đúng danh mục thứ 2 và tên người dùng gõ
   const kq2 = nhanDienDanhMucThietBi('2 Máy PC 05', danhMucMau);
-  assert.equal(kq2.nhom, 2);
+  assert.equal(kq2.ma_danh_muc, 2);
   assert.equal(kq2.ten_thiet_bi, 'Máy PC 05');
 
-  // 3. Gõ chữ tự do sai chính tả: "may chiu" -> Nhóm 1 (Máy chiếu)
+  // 3. Gõ chữ tự do sai chính tả: "may chiu" -> Máy chiếu (id 1)
   const kq3 = nhanDienDanhMucThietBi('may chiu', danhMucMau);
-  assert.equal(kq3.nhom, 1);
+  assert.equal(kq3.ma_danh_muc, 1);
   assert.equal(kq3.ten_thiet_bi, 'may chiu');
 
-  // 4. Gõ chữ tự do: "man hinh" -> Nhóm 2 (Máy tính)
+  // 4. Gõ chữ tự do: "man hinh" -> Máy tính để bàn (PC) (id 3)
   const kq4 = nhanDienDanhMucThietBi('man hinh', danhMucMau);
-  assert.equal(kq4.nhom, 2);
+  assert.equal(kq4.ma_danh_muc, 3);
   assert.equal(kq4.ten_thiet_bi, 'man hinh');
 
-  // 5. Gõ chữ tự do có dấu: "điều hòa" -> Nhóm 3 (Điều hòa)
+  // 5. Gõ chữ tự do có dấu: "điều hòa" -> Điều hòa / Máy lạnh (id 2)
   const kq5 = nhanDienDanhMucThietBi('điều hòa', danhMucMau);
-  assert.equal(kq5.nhom, 3);
+  assert.equal(kq5.ma_danh_muc, 2);
   assert.equal(kq5.ten_thiet_bi, 'điều hòa');
 
-  // 6. Gõ từ khóa lạ không có trong từ điển -> Nhóm 6 (Thiết bị khác)
+  // 6. Gõ từ khóa lạ không có trong từ điển -> Thiết bị khác (id 5)
   const kq6 = nhanDienDanhMucThietBi('Cây kéo cắt giấy', danhMucMau);
-  assert.equal(kq6.nhom, 6);
+  assert.equal(kq6.ma_danh_muc, 5);
   assert.equal(kq6.ten_thiet_bi, 'Cây kéo cắt giấy');
 });
 

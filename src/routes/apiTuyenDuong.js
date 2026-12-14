@@ -34,6 +34,12 @@ const {
   capNhatPhong,
   xoaPhong
 } = require('../controllers/phongDieuKhien');
+const {
+  layDanhSachDanhMucThietBi,
+  taoDanhMucThietBi,
+  capNhatDanhMucThietBi,
+  xoaDanhMucThietBi
+} = require('../controllers/danhMucDieuKhien');
 
 // ==========================================
 // 1. CỤM API XÁC THỰC (AUTHENTICATION)
@@ -60,6 +66,10 @@ router.put('/yeu-cau/:id/chuan-hoa', kiemTraDangNhap, chuanHoaYeuCau);
 // 3. CỤM API DANH MỤC THIẾT BỊ & PHÒNG
 // ==========================================
 router.get('/danh-muc', kiemTraDangNhap, layDanhMuc);
+router.get('/danh-muc-thiet-bi', kiemTraDangNhap, layDanhSachDanhMucThietBi);
+router.post('/danh-muc-thiet-bi', kiemTraDangNhap, kiemTraQuyenAdmin, taoDanhMucThietBi);
+router.put('/danh-muc-thiet-bi/:id', kiemTraDangNhap, kiemTraQuyenAdmin, capNhatDanhMucThietBi);
+router.delete('/danh-muc-thiet-bi/:id', kiemTraDangNhap, kiemTraQuyenAdmin, xoaDanhMucThietBi);
 
 // ==========================================
 // 4. CỤM API THỐNG KÊ & BÁO CÁO (ADMIN ONLY)

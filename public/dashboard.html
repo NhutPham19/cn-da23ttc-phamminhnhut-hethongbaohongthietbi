@@ -103,12 +103,12 @@
         Quản lý Nhân sự
       </button>
 
-      <!-- Tab Quản lý Phòng học: Chỉ hiển thị cho Admin -->
+      <!-- Tab Quản lý Danh mục (Phòng học & Thiết bị): Chỉ hiển thị cho Admin -->
       <button id="tabPhong" class="nut-tab d-none" type="button">
         <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
         </svg>
-        Quản lý Phòng học
+        Quản lý Danh mục
       </button>
     </div>
 
@@ -204,12 +204,19 @@
 
           <!-- Lọc Mức ưu tiên -->
           <div class="col-6 col-lg-auto col-select">
-            <select id="locMucUuTien" class="form-select" style="font-size: 13px;">
+            <select id="locMucUuTien" class="form-select" style="font-size: 13px;" aria-label="Lọc theo mức độ ưu tiên">
               <option value="">Tất cả mức ưu tiên</option>
               <option value="KHAN_CAP">Khẩn cấp</option>
               <option value="CAO">Cao</option>
               <option value="BINH_THUONG">Bình thường</option>
               <option value="THAP">Thấp</option>
+            </select>
+          </div>
+
+          <!-- Lọc Danh mục thiết bị -->
+          <div class="col-6 col-lg-auto col-select">
+            <select id="locDanhMuc" class="form-select" style="font-size: 13px;" aria-label="Lọc theo danh mục thiết bị">
+              <option value="">Tất cả danh mục</option>
             </select>
           </div>
 
@@ -375,6 +382,46 @@
           </div>
         </div>
       </div>
+      </div><!-- /#khungQuanLyPhongHoc -->
+
+      <!-- MỤC CON 2: QUẢN LÝ DANH MỤC THIẾT BỊ -->
+      <div id="khungQuanLyDanhMucThietBi" class="d-none">
+        <div class="the-trang p-3 mb-3">
+          <div class="row g-2 align-items-center">
+            <div class="col-12 col-md-5">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white text-secondary border-end-0"><i class="bi bi-search"></i></span>
+                <input type="text" id="timKiemDanhMucThietBi" class="form-control border-start-0 ps-0" placeholder="Tìm tên danh mục hoặc mô tả..." aria-label="Tìm danh mục thiết bị">
+              </div>
+            </div>
+            <div class="col-12 col-md-7 d-flex justify-content-md-end align-items-center gap-2">
+              <span id="demKetQuaDanhMuc" class="small text-muted font-mono"></span>
+              <button id="nutThemDanhMucThietBi" type="button" class="btn btn-sm btn-chinh d-inline-flex align-items-center gap-1">
+                <i class="bi bi-plus-lg"></i> Thêm danh mục
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="the-trang overflow-hidden">
+          <div class="table-responsive">
+            <table class="table bang-du-lieu table-hover mb-0 align-middle">
+              <thead>
+                <tr>
+                  <th style="width: 60px;" class="text-center">STT</th>
+                  <th style="width: 260px;">Tên danh mục</th>
+                  <th>Mô tả phạm vi thiết bị</th>
+                  <th style="width: 140px;" class="text-center">Số lượt báo hỏng</th>
+                  <th style="width: 150px;" class="text-end">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="thanBangDanhMucThietBi">
+                <!-- Render động bằng template DOM -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
 
     </section>
 
@@ -459,9 +506,24 @@
     </section>
 
     <!-- ======================================================================= -->
-    <!-- TAB 4: QUẢN LÝ PHÒNG HỌC (ADMIN ONLY)                                  -->
+    <!-- TAB 4: QUẢN LÝ DANH MỤC (PHÒNG HỌC & DANH MỤC THIẾT BỊ - ADMIN ONLY)   -->
     <!-- ======================================================================= -->
     <section id="khuVucTabPhong" class="d-none">
+      <!-- Thanh chuyển 2 mục con trong Tab 4 -->
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="btn-group" role="group" aria-label="Chọn loại danh mục quản lý">
+          <button id="nutMucPhongHoc" type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1">
+            <i class="bi bi-building"></i>
+            Phòng học
+          </button>
+          <button id="nutMucDanhMucThietBi" type="button" class="btn btn-sm btn-outline-secondary bg-white text-dark d-inline-flex align-items-center gap-1">
+            <i class="bi bi-tags"></i>
+            Danh mục thiết bị
+          </button>
+        </div>
+      </div>
+
+      <div id="khungQuanLyPhongHoc">
       
       <!-- 5 Thẻ Đếm Thống Kê Nhanh Phòng Học (Chuẩn Pure Light Mode) -->
       <div class="row g-3 mb-3">
@@ -604,6 +666,46 @@
             <button id="nutTrangSauPhong" type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" disabled>
               Sau <i class="bi bi-chevron-right"></i>
             </button>
+          </div>
+        </div>
+      </div>
+      </div><!-- /#khungQuanLyPhongHoc -->
+
+      <!-- MỤC CON 2: QUẢN LÝ DANH MỤC THIẾT BỊ -->
+      <div id="khungQuanLyDanhMucThietBi" class="d-none">
+        <div class="the-trang p-3 mb-3">
+          <div class="row g-2 align-items-center">
+            <div class="col-12 col-md-5">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white text-secondary border-end-0"><i class="bi bi-search"></i></span>
+                <input type="text" id="timKiemDanhMucThietBi" class="form-control border-start-0 ps-0" placeholder="Tìm tên danh mục hoặc mô tả..." aria-label="Tìm danh mục thiết bị">
+              </div>
+            </div>
+            <div class="col-12 col-md-7 d-flex justify-content-md-end align-items-center gap-2">
+              <span id="demKetQuaDanhMuc" class="small text-muted font-mono"></span>
+              <button id="nutThemDanhMucThietBi" type="button" class="btn btn-sm btn-chinh d-inline-flex align-items-center gap-1">
+                <i class="bi bi-plus-lg"></i> Thêm danh mục
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="the-trang overflow-hidden">
+          <div class="table-responsive">
+            <table class="table bang-du-lieu table-hover mb-0 align-middle">
+              <thead>
+                <tr>
+                  <th style="width: 60px;" class="text-center">STT</th>
+                  <th style="width: 260px;">Tên danh mục</th>
+                  <th>Mô tả phạm vi thiết bị</th>
+                  <th style="width: 140px;" class="text-center">Số lượt báo hỏng</th>
+                  <th style="width: 150px;" class="text-end">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="thanBangDanhMucThietBi">
+                <!-- Render động bằng template DOM -->
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -1185,6 +1287,38 @@
     </tr>
   </template>
 
+  <!-- Modal Thêm / Sửa Danh mục thiết bị -->
+  <div class="modal fade" id="modalDanhMucThietBi" tabindex="-1" aria-labelledby="tieuDeModalDanhMucThietBi" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="tieuDeModalDanhMucThietBi">
+            <i class="bi bi-tags text-primary"></i>
+            <span id="chuTieuDeModalDanhMuc">Thêm danh mục thiết bị</span>
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <form id="bieuMauDanhMucThietBi">
+          <div class="modal-body">
+            <input type="hidden" id="danhMucHienTaiId">
+            <div class="mb-3">
+              <label for="nhapTenDanhMuc" class="form-label small fw-semibold text-dark">Tên danh mục <span class="text-danger">*</span></label>
+              <input type="text" class="form-control form-control-sm" id="nhapTenDanhMuc" maxlength="100" required placeholder="VD: Máy chiếu &amp; Màn chiếu">
+            </div>
+            <div class="mb-0">
+              <label for="nhapMoTaDanhMuc" class="form-label small fw-semibold text-dark">Mô tả phạm vi thiết bị</label>
+              <textarea class="form-control form-control-sm" id="nhapMoTaDanhMuc" rows="3" maxlength="500" placeholder="Liệt kê các thiết bị thuộc nhóm này..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer border-top">
+            <button type="button" class="btn btn-sm btn-phu" data-bs-dismiss="modal">Hủy</button>
+            <button type="submit" id="nutLuuDanhMucThietBi" class="btn btn-sm btn-chinh">Lưu danh mục</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Chọn Phạm Vi Xuất Báo Cáo PDF (Khóa chống chỉnh sửa) -->
   <div class="modal fade" id="modalXuatPdf" tabindex="-1" aria-labelledby="tieuDeModalXuatPdf" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -1246,6 +1380,32 @@
       </div>
     </div>
   </div>
+
+  <!-- Mẫu 1 dòng danh mục thiết bị (Tab 4 - Chống XSS 100%) -->
+  <template id="mauHangDanhMucThietBi">
+    <tr>
+      <td class="text-center font-mono text-muted cot-stt-dm" style="font-size: 13px;"></td>
+      <td>
+        <span class="cot-ten-dm fw-semibold text-dark" style="font-size: 13.5px;"></span>
+      </td>
+      <td>
+        <span class="cot-mo-ta-dm text-secondary small"></span>
+      </td>
+      <td class="text-center">
+        <span class="cot-so-luot-dm badge bg-light text-dark border font-mono">0</span>
+      </td>
+      <td class="text-end">
+        <div class="d-inline-flex gap-2">
+          <button class="nut-sua-dm btn-phu btn-sm" type="button" style="min-height: 32px; padding: 4px 10px; font-size: 12px;">
+            <i class="bi bi-pencil"></i> Sửa
+          </button>
+          <button class="nut-xoa-dm btn-xoa btn-sm" type="button" style="min-height: 32px; padding: 4px 10px; font-size: 12px;">
+            <i class="bi bi-trash"></i> Xóa
+          </button>
+        </div>
+      </td>
+    </tr>
+  </template>
 
   <!-- Bootstrap 5.3 Bundle JS (bao gồm Popper) -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

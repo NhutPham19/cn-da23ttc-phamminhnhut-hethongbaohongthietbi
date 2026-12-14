@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
     tu_khoa: '',
     trang_thai: '',
     muc_do_uu_tien: '',
+    ma_danh_muc: '',
     cua_toi: false
   };
 
@@ -173,6 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const locTuKhoa = document.getElementById('locTuKhoa');
   const locTrangThai = document.getElementById('locTrangThai');
   const locMucUuTien = document.getElementById('locMucUuTien');
+  const locDanhMuc = document.getElementById('locDanhMuc');
   const locCuaToi = document.getElementById('locCuaToi');
   const nutDatLaiLoc = document.getElementById('nutDatLaiLoc');
 
@@ -506,6 +508,18 @@ document.addEventListener('DOMContentLoaded', () => {
       danhSachPhongCache = ketQua.duLieu?.danhSachPhong || [];
       danhSachKtvCache = ketQua.duLieu?.danhSachKtv || [];
 
+      if (locDanhMuc) {
+        const giaTriCu = locDanhMuc.value;
+        locDanhMuc.innerHTML = '<option value="">Tất cả danh mục</option>';
+        danhMucThietBiCache.forEach((dm) => {
+          const opt = document.createElement('option');
+          opt.value = String(dm.ma_danh_muc);
+          opt.textContent = dm.ten_loai;
+          if (opt.value === giaTriCu) opt.selected = true;
+          locDanhMuc.appendChild(opt);
+        });
+      }
+
       // Cập nhật ô chọn KTV phân công
       const phanCongMaKtv = document.getElementById('phanCongMaKtv');
       if (phanCongMaKtv) {
@@ -568,6 +582,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (boLoc.tu_khoa) thamSo.append('tu_khoa', boLoc.tu_khoa);
       if (boLoc.trang_thai) thamSo.append('trang_thai', boLoc.trang_thai);
       if (boLoc.muc_do_uu_tien) thamSo.append('muc_do_uu_tien', boLoc.muc_do_uu_tien);
+      if (boLoc.ma_danh_muc) thamSo.append('ma_danh_muc', boLoc.ma_danh_muc);
       if (boLoc.cua_toi) thamSo.append('cua_toi', 'true');
 
       const phanHoi = await fetch(`/api/yeu-cau?${thamSo.toString()}`, {
@@ -1544,6 +1559,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Bộ lọc danh mục thiết bị
+  if (locDanhMuc) {
+    locDanhMuc.addEventListener('change', () => {
+      boLoc.ma_danh_muc = locDanhMuc.value;
+      boLoc.trang = 1;
+      taiDanhSachYeuCau();
+    });
+  }
+
   // Bộ lọc "Của tôi"
   if (locCuaToi) {
     locCuaToi.addEventListener('change', () => {
@@ -1560,11 +1584,13 @@ document.addEventListener('DOMContentLoaded', () => {
       boLoc.tu_khoa = '';
       boLoc.trang_thai = '';
       boLoc.muc_do_uu_tien = '';
+      boLoc.ma_danh_muc = '';
       boLoc.cua_toi = false;
 
       if (locTuKhoa) locTuKhoa.value = '';
       if (locTrangThai) locTrangThai.value = '';
       if (locMucUuTien) locMucUuTien.value = '';
+      if (locDanhMuc) locDanhMuc.value = '';
       if (locCuaToi) locCuaToi.checked = false;
 
       taiDanhSachYeuCau();
@@ -2569,6 +2595,207 @@ document.addEventListener('DOMContentLoaded', () => {
     nutTrangSauPhong.addEventListener('click', () => {
       boLocPhong.trang++;
       taiDanhSachPhong();
+    });
+  }
+
+  // =========================================================================
+  // 13.4. QUẢN LÝ DANH MỤC THIẾT BỊ TRONG TAB 4 (CHỐNG XSS 100%)
+  // =========================================================================
+  const nutMucPhongHoc = document.getElementById('nutMucPhongHoc');
+  const nutMucDanhMucThietBi = document.getElementById('nutMucDanhMucThietBi');
+  const khungQuanLyPhongHoc = document.getElementById('khungQuanLyPhongHoc');
+  const khungQuanLyDanhMucThietBi = document.getElementById('khungQuanLyDanhMucThietBi');
+  const timKiemDanhMucThietBi = document.getElementById('timKiemDanhMucThietBi');
+  const demKetQuaDanhMuc = document.getElementById('demKetQuaDanhMuc');
+  const nutThemDanhMucThietBi = document.getElementById('nutThemDanhMucThietBi');
+  const thanBangDanhMucThietBi = document.getElementById('thanBangDanhMucThietBi');
+  const modalDanhMucThietBiEl = document.getElementById('modalDanhMucThietBi');
+  const bsModalDanhMucThietBi = modalDanhMucThietBiEl ? new bootstrap.Modal(modalDanhMucThietBiEl) : null;
+  const bieuMauDanhMucThietBi = document.getElementById('bieuMauDanhMucThietBi');
+  const danhMucHienTaiId = document.getElementById('danhMucHienTaiId');
+  const chuTieuDeModalDanhMuc = document.getElementById('chuTieuDeModalDanhMuc');
+  const nhapTenDanhMuc = document.getElementById('nhapTenDanhMuc');
+  const nhapMoTaDanhMuc = document.getElementById('nhapMoTaDanhMuc');
+  const nutLuuDanhMucThietBi = document.getElementById('nutLuuDanhMucThietBi');
+
+  function chuyenMucTabDanhMuc(muc) {
+    const laPhong = muc !== 'thiet_bi';
+    if (khungQuanLyPhongHoc) khungQuanLyPhongHoc.classList.toggle('d-none', !laPhong);
+    if (khungQuanLyDanhMucThietBi) khungQuanLyDanhMucThietBi.classList.toggle('d-none', laPhong);
+
+    if (nutMucPhongHoc) {
+      nutMucPhongHoc.className = laPhong
+        ? 'btn btn-sm btn-primary d-inline-flex align-items-center gap-1'
+        : 'btn btn-sm btn-outline-secondary bg-white text-dark d-inline-flex align-items-center gap-1';
+    }
+    if (nutMucDanhMucThietBi) {
+      nutMucDanhMucThietBi.className = !laPhong
+        ? 'btn btn-sm btn-primary d-inline-flex align-items-center gap-1'
+        : 'btn btn-sm btn-outline-secondary bg-white text-dark d-inline-flex align-items-center gap-1';
+    }
+
+    if (laPhong) {
+      taiDanhSachPhong();
+    } else {
+      taiDanhSachDanhMucThietBi();
+    }
+  }
+
+  async function taiDanhSachDanhMucThietBi() {
+    if (!thanBangDanhMucThietBi) return;
+    try {
+      const tuKhoa = timKiemDanhMucThietBi ? timKiemDanhMucThietBi.value.trim() : '';
+      const params = new URLSearchParams();
+      if (tuKhoa) params.append('tu_khoa', tuKhoa);
+      const url = params.toString() ? `/api/danh-muc-thiet-bi?${params.toString()}` : '/api/danh-muc-thiet-bi';
+
+      const phanHoi = await fetch(url);
+      if (phanHoi.status === 401) {
+        window.location.replace('/index.html');
+        return;
+      }
+      if (!phanHoi.ok) return;
+
+      const ketQua = await phanHoi.json();
+      const danhSach = Array.isArray(ketQua.duLieu) ? ketQua.duLieu : [];
+      if (demKetQuaDanhMuc) {
+        demKetQuaDanhMuc.textContent = `Tổng cộng ${danhSach.length} danh mục`;
+      }
+
+      thanBangDanhMucThietBi.innerHTML = '';
+      if (danhSach.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 5;
+        td.className = 'text-center py-4 text-muted';
+        td.textContent = 'Không tìm thấy danh mục thiết bị phù hợp.';
+        tr.appendChild(td);
+        thanBangDanhMucThietBi.appendChild(tr);
+        return;
+      }
+
+      const mau = document.getElementById('mauHangDanhMucThietBi');
+      if (!mau) return;
+
+      danhSach.forEach((dm, chiSo) => {
+        const banSao = mau.content.cloneNode(true);
+        const tr = banSao.querySelector('tr');
+        tr.querySelector('.cot-stt-dm').textContent = String(chiSo + 1);
+        tr.querySelector('.cot-ten-dm').textContent = dm.ten_loai || '';
+        tr.querySelector('.cot-mo-ta-dm').textContent = dm.mo_ta || 'Chưa có mô tả';
+        tr.querySelector('.cot-so-luot-dm').textContent = String(dm.so_luot_bao_hong || 0);
+
+        const nutSua = tr.querySelector('.nut-sua-dm');
+        if (nutSua) {
+          nutSua.addEventListener('click', () => {
+            if (danhMucHienTaiId) danhMucHienTaiId.value = String(dm.ma_danh_muc);
+            if (chuTieuDeModalDanhMuc) chuTieuDeModalDanhMuc.textContent = 'Cập nhật danh mục thiết bị';
+            if (nhapTenDanhMuc) nhapTenDanhMuc.value = dm.ten_loai || '';
+            if (nhapMoTaDanhMuc) nhapMoTaDanhMuc.value = dm.mo_ta || '';
+            if (bsModalDanhMucThietBi) bsModalDanhMucThietBi.show();
+          });
+        }
+
+        const nutXoa = tr.querySelector('.nut-xoa-dm');
+        if (nutXoa) {
+          nutXoa.addEventListener('click', async () => {
+            const dongY = await xacNhanHanhDong({
+              tieuDe: `Xóa danh mục "${dm.ten_loai}"?`,
+              noiDung: 'Chỉ có thể xóa danh mục chưa phát sinh yêu cầu báo hỏng.',
+              nutXacNhan: 'Xóa danh mục'
+            });
+            if (!dongY) return;
+
+            try {
+              const res = await fetch(`/api/danh-muc-thiet-bi/${dm.ma_danh_muc}`, {
+                method: 'DELETE'
+              });
+              const data = await res.json();
+              if (!res.ok) {
+                if (res.status === 409) {
+                  thongBaoCanhBao(data.loi || 'Không thể xóa danh mục đang được sử dụng.');
+                } else {
+                  thongBaoLoi(data.loi || 'Không thể xóa danh mục.');
+                }
+                return;
+              }
+              thongBaoThanhCong(data.thongBao || 'Đã xóa danh mục thành công');
+              await Promise.all([taiDanhSachDanhMucThietBi(), taiDanhMucHeThong()]);
+            } catch (err) {
+              thongBaoLoi('Lỗi kết nối máy chủ khi xóa danh mục.');
+            }
+          });
+        }
+
+        thanBangDanhMucThietBi.appendChild(banSao);
+      });
+    } catch (loi) {
+      console.error('Lỗi tải danh mục thiết bị:', loi);
+    }
+  }
+
+  if (nutMucPhongHoc) {
+    nutMucPhongHoc.addEventListener('click', () => chuyenMucTabDanhMuc('phong'));
+  }
+  if (nutMucDanhMucThietBi) {
+    nutMucDanhMucThietBi.addEventListener('click', () => chuyenMucTabDanhMuc('thiet_bi'));
+  }
+
+  let timerTimDanhMuc = null;
+  if (timKiemDanhMucThietBi) {
+    timKiemDanhMucThietBi.addEventListener('input', () => {
+      clearTimeout(timerTimDanhMuc);
+      timerTimDanhMuc = setTimeout(taiDanhSachDanhMucThietBi, 250);
+    });
+  }
+
+  if (nutThemDanhMucThietBi) {
+    nutThemDanhMucThietBi.addEventListener('click', () => {
+      if (danhMucHienTaiId) danhMucHienTaiId.value = '';
+      if (chuTieuDeModalDanhMuc) chuTieuDeModalDanhMuc.textContent = 'Thêm danh mục thiết bị';
+      if (nhapTenDanhMuc) nhapTenDanhMuc.value = '';
+      if (nhapMoTaDanhMuc) nhapMoTaDanhMuc.value = '';
+      if (bsModalDanhMucThietBi) bsModalDanhMucThietBi.show();
+    });
+  }
+
+  if (bieuMauDanhMucThietBi) {
+    bieuMauDanhMucThietBi.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = danhMucHienTaiId ? danhMucHienTaiId.value.trim() : '';
+      const tenLoai = nhapTenDanhMuc ? nhapTenDanhMuc.value.trim() : '';
+      const moTa = nhapMoTaDanhMuc ? nhapMoTaDanhMuc.value.trim() : '';
+
+      if (!tenLoai) {
+        thongBaoCanhBao('Vui lòng nhập tên danh mục thiết bị.');
+        return;
+      }
+
+      if (nutLuuDanhMucThietBi) nutLuuDanhMucThietBi.disabled = true;
+      try {
+        const res = await fetch(id ? `/api/danh-muc-thiet-bi/${id}` : '/api/danh-muc-thiet-bi', {
+          method: id ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ten_loai: tenLoai, mo_ta: moTa })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (res.status === 409) {
+            thongBaoCanhBao(data.loi || 'Danh mục đã tồn tại.');
+          } else {
+            thongBaoLoi(data.loi || 'Không thể lưu danh mục thiết bị.');
+          }
+          return;
+        }
+
+        if (bsModalDanhMucThietBi) bsModalDanhMucThietBi.hide();
+        thongBaoThanhCong(data.thongBao || 'Đã lưu danh mục thành công');
+        await Promise.all([taiDanhSachDanhMucThietBi(), taiDanhMucHeThong()]);
+      } catch (err) {
+        thongBaoLoi('Lỗi kết nối máy chủ khi lưu danh mục.');
+      } finally {
+        if (nutLuuDanhMucThietBi) nutLuuDanhMucThietBi.disabled = false;
+      }
     });
   }
 
