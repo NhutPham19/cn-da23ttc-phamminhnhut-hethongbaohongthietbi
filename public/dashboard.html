@@ -284,6 +284,19 @@
     <!-- TAB 2: BÁO CÁO & HIỆU SUẤT XỬ LÝ (DÀNH RIÊNG CHO ADMIN)                -->
     <!-- ======================================================================= -->
     <section id="khuVucTabBaoCao" class="d-none">
+      <!-- Thanh tiêu đề & nút xuất báo cáo PDF tổng hợp -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <div class="fw-bold text-dark" style="font-size: 15px;">Tổng quan hiệu suất &amp; Thống kê sự cố</div>
+          <div class="text-muted small">Số liệu SLA, MTTR, phòng học và nhóm thiết bị được cập nhật theo thời gian thực</div>
+        </div>
+        <button id="nutXuatPdfBaoCao" type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1" title="Xuất báo cáo tổng hợp và thống kê ra file PDF (Khóa chống chỉnh sửa)">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          Xuất báo cáo PDF
+        </button>
+      </div>
       
       <!-- 4 Thẻ Chỉ Số Định Lượng Hiệu Suất (Việt hóa 100%) -->
       <div class="row g-3 mb-4">
@@ -1171,6 +1184,68 @@
       </td>
     </tr>
   </template>
+
+  <!-- Modal Chọn Phạm Vi Xuất Báo Cáo PDF (Khóa chống chỉnh sửa) -->
+  <div class="modal fade" id="modalXuatPdf" tabindex="-1" aria-labelledby="tieuDeModalXuatPdf" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="tieuDeModalXuatPdf">
+            <svg width="18" height="18" fill="none" stroke="#B91C1C" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            Xuất Báo Cáo Tổng Hợp PDF
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <form id="bieuMauXuatPdf">
+          <div class="modal-body">
+            <p class="small text-muted mb-3">
+              Báo cáo gồm đầy đủ chỉ số hiệu suất (SLA/MTTR), thống kê theo phòng, thiết bị, kỹ thuật viên và danh sách chi tiết. Tệp PDF được khóa chống chỉnh sửa để bảo toàn số liệu.
+            </p>
+
+            <div class="mb-3">
+              <div class="form-check p-3 border rounded mb-2">
+                <input class="form-check-input" type="radio" name="kieuXuatPdf" id="kieuXuatToanBo" value="toan_bo" checked>
+                <label class="form-check-label d-block" for="kieuXuatToanBo">
+                  <span class="fw-semibold text-dark d-block">Xuất toàn bộ dữ liệu</span>
+                  <span class="small text-muted">Tổng hợp tất cả yêu cầu báo hỏng hiện có trong hệ thống</span>
+                </label>
+              </div>
+
+              <div class="form-check p-3 border rounded">
+                <input class="form-check-input" type="radio" name="kieuXuatPdf" id="kieuXuatThoiGian" value="thoi_gian">
+                <label class="form-check-label d-block" for="kieuXuatThoiGian">
+                  <span class="fw-semibold text-dark d-block">Xuất theo khoảng thời gian</span>
+                  <span class="small text-muted">Lọc và thống kê các yêu cầu phát sinh từ ngày bắt đầu đến ngày kết thúc</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="khuVucChonNgayXuatPdf" class="row g-2 d-none">
+              <div class="col-6">
+                <label for="xuatTuNgay" class="form-label small fw-semibold text-dark">Từ ngày</label>
+                <input type="date" class="form-control form-control-sm" id="xuatTuNgay">
+              </div>
+              <div class="col-6">
+                <label for="xuatDenNgay" class="form-label small fw-semibold text-dark">Đến ngày</label>
+                <input type="date" class="form-control form-control-sm" id="xuatDenNgay">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-top">
+            <button type="button" class="btn btn-sm btn-phu" data-bs-dismiss="modal">Hủy</button>
+            <button type="submit" id="nutXacNhanXuatPdf" class="btn btn-sm btn-danger d-inline-flex align-items-center gap-1">
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              Tải báo cáo PDF
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 
   <!-- Bootstrap 5.3 Bundle JS (bao gồm Popper) -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

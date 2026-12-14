@@ -109,8 +109,10 @@ function xayDungDieuKienLocYeuCau(query = {}, nguoiDung = null) {
 
   if (tu_ngay || den_ngay) {
     dieuKienLoc.thoi_gian_tao = {};
+    let ngayBatDau = null;
+    let ngayKetThuc = null;
     if (tu_ngay) {
-      const ngayBatDau = docNgayVietNam(tu_ngay, false);
+      ngayBatDau = docNgayVietNam(tu_ngay, false);
       if (!ngayBatDau) {
         return { loi: 'Ngày bắt đầu phải có dạng YYYY-MM-DD' };
       }
@@ -118,12 +120,15 @@ function xayDungDieuKienLocYeuCau(query = {}, nguoiDung = null) {
       thongTinLoc.tu_ngay = String(tu_ngay).trim();
     }
     if (den_ngay) {
-      const ngayKetThuc = docNgayVietNam(den_ngay, true);
+      ngayKetThuc = docNgayVietNam(den_ngay, true);
       if (!ngayKetThuc) {
         return { loi: 'Ngày kết thúc phải có dạng YYYY-MM-DD' };
       }
       dieuKienLoc.thoi_gian_tao.lte = ngayKetThuc;
       thongTinLoc.den_ngay = String(den_ngay).trim();
+    }
+    if (ngayBatDau && ngayKetThuc && ngayBatDau > ngayKetThuc) {
+      return { loi: 'Ngày bắt đầu không được lớn hơn ngày kết thúc' };
     }
   }
 
@@ -705,6 +710,9 @@ async function xuatBaoCaoPdf(req, res) {
         ky_thuat_vien: {
           select: { ma_nguoi_dung: true, ho_ten: true }
         },
+        danh_muc: {
+          select: { ten_loai: true }
+        },
         phong_hoc: {
           select: { ten_phong: true }
         }
@@ -714,7 +722,7 @@ async function xuatBaoCaoPdf(req, res) {
     if (danhSach.length === 0) {
       return res.status(404).json({
         thanhCong: false,
-        loi: 'Không có dữ liệu yêu cầu phù hợp để xuất báo cáo PDF'
+        loi: 'Không có dữ liệu yêu cầu trong khoảng thời gian hoặc bộ lọc đã chọn'
       });
     }
 
@@ -728,7 +736,11 @@ async function xuatBaoCaoPdf(req, res) {
 
     const ngayVn = new Date(thoiDiemXuat.getTime() + 7 * 60 * 60 * 1000);
     const homNay = ngayVn.toISOString().slice(0, 10).replace(/-/g, '');
-    const tenTep = `BaoCao_SuCo_TVU_${homNay}.pdf`;
+    const tuNgayTep = ketQuaLoc.thongTinLoc.tu_ngay ? ketQuaLoc.thongTinLoc.tu_ngay.replace(/-/g, '') : '';
+    const denNgayTep = ketQuaLoc.thongTinLoc.den_ngay ? ketQuaLoc.thongTinLoc.den_ngay.replace(/-/g, '') : '';
+    const tenTep = (tuNgayTep || denNgayTep)
+      ? `BaoCao_SuCo_TVU_${tuNgayTep || 'dau'}_den_${denNgayTep || homNay}.pdf`
+      : `BaoCao_SuCo_TVU_ToanBo_${homNay}.pdf`;
 
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="${tenTep}"`);

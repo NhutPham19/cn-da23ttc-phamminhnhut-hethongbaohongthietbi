@@ -54,6 +54,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const nutMoModalDoiMatKhau = document.getElementById('nutMoModalDoiMatKhau');
   const bieuMauDoiMatKhau = document.getElementById('bieuMauDoiMatKhau');
   const nutXuatPdf = document.getElementById('nutXuatPdf');
+  const nutXuatPdfBaoCao = document.getElementById('nutXuatPdfBaoCao');
+  const modalXuatPdfEl = document.getElementById('modalXuatPdf');
+  const bieuMauXuatPdf = document.getElementById('bieuMauXuatPdf');
+  const kieuXuatToanBo = document.getElementById('kieuXuatToanBo');
+  const kieuXuatThoiGian = document.getElementById('kieuXuatThoiGian');
+  const khuVucChonNgayXuatPdf = document.getElementById('khuVucChonNgayXuatPdf');
+  const xuatTuNgay = document.getElementById('xuatTuNgay');
+  const xuatDenNgay = document.getElementById('xuatDenNgay');
+  const nutXacNhanXuatPdf = document.getElementById('nutXacNhanXuatPdf');
+  const modalXuatPdf = modalXuatPdfEl ? new bootstrap.Modal(modalXuatPdfEl) : null;
 
   // DOM Elements Tab 4 Quản lý Phòng học
   const thanBangPhong = document.getElementById('thanBangPhong');
@@ -2054,19 +2064,58 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
-  // 13.2. XUẤT BÁO CÁO PDF (CHUẨN TIẾNG VIỆT & KHÓA CHỐNG CHỈNH SỬA)
+  // 13.2. XUẤT BÁO CÁO PDF (2 KIỂU: TOÀN BỘ / THEO KHOẢNG THỜI GIAN)
   // =========================================================================
-  if (nutXuatPdf) {
-    nutXuatPdf.addEventListener('click', async () => {
-      const trangThaiBanDau = nutXuatPdf.disabled;
-      nutXuatPdf.disabled = true;
-      try {
-        const params = new URLSearchParams();
-        if (boLoc.trang_thai) params.append('trang_thai', boLoc.trang_thai);
-        if (boLoc.muc_do_uu_tien) params.append('muc_do_uu_tien', boLoc.muc_do_uu_tien);
-        if (boLoc.tu_khoa) params.append('tu_khoa', boLoc.tu_khoa);
-        if (boLoc.cua_toi) params.append('cua_toi', 'true');
+  function capNhatHienThiChonNgayPdf() {
+    if (!khuVucChonNgayXuatPdf) return;
+    const chonThoiGian = Boolean(kieuXuatThoiGian && kieuXuatThoiGian.checked);
+    khuVucChonNgayXuatPdf.classList.toggle('d-none', !chonThoiGian);
+    if (xuatTuNgay) xuatTuNgay.required = chonThoiGian;
+    if (xuatDenNgay) xuatDenNgay.required = chonThoiGian;
+  }
 
+  function moModalXuatPdf() {
+    if (!modalXuatPdf) return;
+    if (kieuXuatToanBo) kieuXuatToanBo.checked = true;
+    const homNayIso = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const dauThangIso = `${homNayIso.slice(0, 8)}01`;
+    if (xuatTuNgay && !xuatTuNgay.value) xuatTuNgay.value = dauThangIso;
+    if (xuatDenNgay && !xuatDenNgay.value) xuatDenNgay.value = homNayIso;
+    capNhatHienThiChonNgayPdf();
+    modalXuatPdf.show();
+  }
+
+  if (kieuXuatToanBo) kieuXuatToanBo.addEventListener('change', capNhatHienThiChonNgayPdf);
+  if (kieuXuatThoiGian) kieuXuatThoiGian.addEventListener('change', capNhatHienThiChonNgayPdf);
+  if (nutXuatPdf) nutXuatPdf.addEventListener('click', moModalXuatPdf);
+  if (nutXuatPdfBaoCao) nutXuatPdfBaoCao.addEventListener('click', moModalXuatPdf);
+
+  if (bieuMauXuatPdf) {
+    bieuMauXuatPdf.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const chonThoiGian = Boolean(kieuXuatThoiGian && kieuXuatThoiGian.checked);
+      const params = new URLSearchParams();
+
+      let tenTepMacDinh = `BaoCao_SuCo_TVU_ToanBo_${new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10).replace(/-/g, '')}.pdf`;
+
+      if (chonThoiGian) {
+        const tuNgay = xuatTuNgay ? xuatTuNgay.value.trim() : '';
+        const denNgay = xuatDenNgay ? xuatDenNgay.value.trim() : '';
+        if (!tuNgay || !denNgay) {
+          thongBaoCanhBao('Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc');
+          return;
+        }
+        if (tuNgay > denNgay) {
+          thongBaoCanhBao('Ngày bắt đầu không được lớn hơn ngày kết thúc');
+          return;
+        }
+        params.append('tu_ngay', tuNgay);
+        params.append('den_ngay', denNgay);
+        tenTepMacDinh = `BaoCao_SuCo_TVU_${tuNgay.replace(/-/g, '')}_den_${denNgay.replace(/-/g, '')}.pdf`;
+      }
+
+      if (nutXacNhanXuatPdf) nutXacNhanXuatPdf.disabled = true;
+      try {
         const chuoiTruyVan = params.toString();
         const duongDan = chuoiTruyVan ? `/api/yeu-cau/xuat-pdf?${chuoiTruyVan}` : '/api/yeu-cau/xuat-pdf';
         const phanHoi = await fetch(duongDan);
@@ -2090,19 +2139,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const blob = await phanHoi.blob();
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
-        const homNay = new Date().toISOString().slice(0, 10).replace(/-/g, '');
         link.setAttribute('href', url);
-        link.setAttribute('download', `BaoCao_SuCo_TVU_${homNay}.pdf`);
+        link.setAttribute('download', tenTepMacDinh);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
+        if (modalXuatPdf) modalXuatPdf.hide();
         thongBaoThanhCong('Đã xuất báo cáo PDF thành công');
       } catch (loi) {
         console.error('Lỗi xuất PDF:', loi);
         thongBaoLoi('Lỗi khi xuất báo cáo PDF');
       } finally {
-        nutXuatPdf.disabled = trangThaiBanDau;
+        if (nutXacNhanXuatPdf) nutXacNhanXuatPdf.disabled = false;
       }
     });
   }
