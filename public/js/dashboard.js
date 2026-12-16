@@ -979,14 +979,23 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('chiTietViTriPhong').textContent = (yeuCauDangXem.phong_hoc ? yeuCauDangXem.phong_hoc.ten_phong : yeuCauDangXem.vi_tri_phong) || '-';
 
       const tenTbModal = (yeuCauDangXem.ten_thiet_bi || '-').trim();
-      document.getElementById('chiTietTenThietBi').textContent = tenTbModal;
+      const tenDmModal = (yeuCauDangXem.danh_muc ? yeuCauDangXem.danh_muc.ten_loai : '').trim();
       const badgeDanhMuc = document.getElementById('chiTietDanhMucBadge');
-      if (badgeDanhMuc) {
-        const tenDmModal = (yeuCauDangXem.danh_muc ? yeuCauDangXem.danh_muc.ten_loai : '').trim();
-        if (tenDmModal && !tenTbModal.toLowerCase().includes(tenDmModal.toLowerCase())) {
-          badgeDanhMuc.textContent = tenDmModal;
-          badgeDanhMuc.classList.remove('d-none');
-        } else {
+
+      if (tenDmModal) {
+        document.getElementById('chiTietTenThietBi').textContent = tenDmModal;
+        if (badgeDanhMuc) {
+          if (tenTbModal && tenTbModal !== '-' && tenTbModal.toLowerCase() !== tenDmModal.toLowerCase()) {
+            badgeDanhMuc.textContent = tenTbModal;
+            badgeDanhMuc.classList.remove('d-none');
+          } else {
+            badgeDanhMuc.textContent = '';
+            badgeDanhMuc.classList.add('d-none');
+          }
+        }
+      } else {
+        document.getElementById('chiTietTenThietBi').textContent = tenTbModal;
+        if (badgeDanhMuc) {
           badgeDanhMuc.textContent = '';
           badgeDanhMuc.classList.add('d-none');
         }

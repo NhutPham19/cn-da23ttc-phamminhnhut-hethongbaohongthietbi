@@ -477,10 +477,16 @@ function taoBaoCaoPdfBuffer({ danhSach = [], nguoiXuat = {}, boLoc = {}, thoiDie
       yHienTai = veTieuDeBangChiTiet(yHienTai);
 
       danhSach.forEach((yc, chiSo) => {
+        const tenTbPdf = lamSachChuoiPdf(yc.ten_thiet_bi, '');
+        const tenDmPdf = lamSachChuoiPdf(yc.danh_muc?.ten_loai, '');
+        const hienThiThietBiPdf = tenDmPdf
+          ? (tenTbPdf && tenTbPdf.toLowerCase() !== tenDmPdf.toLowerCase() ? `${tenDmPdf}\n(${tenTbPdf})` : tenDmPdf)
+          : (tenTbPdf || '-');
+
         const duLieuDong = {
           stt: String(chiSo + 1),
           ma: lamSachChuoiPdf(yc.ma_yeu_cau),
-          thietBi: lamSachChuoiPdf(yc.ten_thiet_bi),
+          thietBi: hienThiThietBiPdf,
           phong: lamSachChuoiPdf(yc.phong_hoc?.ten_phong || yc.vi_tri_phong),
           uuTien: NHAN_UU_TIEN[yc.muc_do_uu_tien] || lamSachChuoiPdf(yc.muc_do_uu_tien),
           trangThai: NHAN_TRANG_THAI[yc.trang_thai] || lamSachChuoiPdf(yc.trang_thai),
