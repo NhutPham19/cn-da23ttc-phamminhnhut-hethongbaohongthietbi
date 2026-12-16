@@ -680,13 +680,19 @@ document.addEventListener('DOMContentLoaded', () => {
       const dongTenThietBi = clone.querySelector('.dong-ten-thiet-bi');
       const dongTenDanhMuc = clone.querySelector('.dong-ten-danh-muc');
       const tenTb = (yc.ten_thiet_bi || 'Thiết bị chưa đặt tên').trim();
-      dongTenThietBi.textContent = tenTb;
-
       const tenDm = (yc.danh_muc ? yc.danh_muc.ten_loai : '').trim();
-      if (tenDm && !tenTb.toLowerCase().includes(tenDm.toLowerCase())) {
-        dongTenDanhMuc.textContent = tenDm;
-        dongTenDanhMuc.classList.remove('d-none');
+
+      if (tenDm) {
+        dongTenThietBi.textContent = tenDm;
+        if (tenTb && tenTb.toLowerCase() !== tenDm.toLowerCase()) {
+          dongTenDanhMuc.textContent = tenTb;
+          dongTenDanhMuc.classList.remove('d-none');
+        } else {
+          dongTenDanhMuc.textContent = '';
+          dongTenDanhMuc.classList.add('d-none');
+        }
       } else {
+        dongTenThietBi.textContent = tenTb;
         dongTenDanhMuc.textContent = '';
         dongTenDanhMuc.classList.add('d-none');
       }
