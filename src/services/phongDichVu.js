@@ -131,6 +131,62 @@ function phanTichThongTinPhong(tenHoacMa) {
 }
 
 /**
+ * Trích xuất & chuẩn hóa mã phòng từ chuỗi nhập tự do của người dùng.
+ * Hỗ trợ: dư dấu cách quanh dấu chấm, sai dấu phân cách (, ; : - _ /), hoa/thường,
+ * có dấu/không dấu, gõ nhầm 'đ'/'O', dính liền, đảo ngữ, câu tự nhiên.
+ */
+function trichXuatMaPhong(chuoiGoc) {
+  let s = boDau(chuoiGoc).toLowerCase();
+  s = s.replace(/^[.,;:!?\s]+|[.,;:!?\s]+$/g, '');
+  s = s.replace(/\s*([.,;:\-_/])\s*/g, '$1');
+  s = s.replace(/(?<=\d)o(?=\d)|(?<=\d)o(?=$|\s|[.,;:\-_/])|(?<=[.,;:\-_/])o(?=\d{2})/g, '0');
+
+  // Kiểm tra đa mã phòng (chống hiểu nhầm khi người dùng nhắc >= 2 phòng khác nhau)
+  const danhSachMaTrongCau = new Set();
+  const regexDaMa = /\b([a-z])\s*(\d{1,2})\s*[.,;:\-_/]+\s*(\d{3}(?:\/\d+)?)\b/g;
+  let khopDaMa;
+  while ((khopDaMa = regexDaMa.exec(s)) !== null) {
+    danhSachMaTrongCau.add(`${khopDaMa[1]}${khopDaMa[2]}.${khopDaMa[3]}`.toUpperCase());
+  }
+  if (danhSachMaTrongCau.size >= 2) {
+    return { nhieuMa: true, maSach: '' };
+  }
+
+  // Pattern 1: Có dấu phân cách (. , ; : - _ khoảng trắng, hoặc / nhầm trước đúng 3 số)
+  const khopPhanCach = s.match(/\b([a-z])\s*(\d{1,2})\s*(?:[.,;:\-_]+|\s+|\/(?=\d{3}(?!\d)))\s*(\d{3}(?:\/\d+)?)\b/);
+  if (khopPhanCach) {
+    return {
+      nhieuMa: false,
+      maSach: `${khopPhanCach[1]}${khopPhanCach[2]}.${khopPhanCach[3]}`.toUpperCase()
+    };
+  }
+
+  // Pattern 2: Dính liền đủ khu hoặc thiếu khu (d71113 -> D71.113, d7113 -> D7.113)
+  const khopDinhLien = s.match(/\b([a-z])(\d{1,2})(\d{3}(?:\/\d+)?)\b/);
+  if (khopDinhLien) {
+    return {
+      nhieuMa: false,
+      maSach: `${khopDinhLien[1]}${khopDinhLien[2]}.${khopDinhLien[3]}`.toUpperCase()
+    };
+  }
+
+  // Pattern 3: Đảo ngữ (số phòng trước, tòa sau: 103 d71, 103 nhà d7)
+  const khopDaoNgu = s.match(/\b(\d{3}(?:\/\d+)?)\s*(?:nha|toa|toa nha|khu|day)?\s*([a-z])\s*(\d{1,2})\b/);
+  if (khopDaoNgu) {
+    return {
+      nhieuMa: false,
+      maSach: `${khopDaoNgu[2]}${khopDaoNgu[3]}.${khopDaoNgu[1]}`.toUpperCase()
+    };
+  }
+
+  // Fallback: làm sạch tiền tố để đưa vào tầng gợi ý Levenshtein
+  s = s.replace(/^(phong|hoi truong|ht|p\.|p\s+)/gi, '');
+  s = s.replace(/\b(toa nha|nha|khu|tang|lau)\b/gi, '');
+  s = s.replace(/[\s\-_,]+/g, ' ').trim();
+  return { nhieuMa: false, maSach: s.toUpperCase() };
+}
+
+/**
  * Bộ 5 tầng chuẩn hóa phòng động (Dynamic 5-Tier Normalization)
  * @param {string} dauVao 
  * @param {Array} danhSachPhongDb 
@@ -146,38 +202,27 @@ function chuanHoaPhong(dauVao, danhSachPhongDb = []) {
 
   const chuoiGoc = dauVao.trim();
 
-  // TẦNG 1: Làm sạch chuỗi & chuẩn hóa thành phần
-  let s = boDau(chuoiGoc).toLowerCase();
-  s = s.replace(/^(phong|hoi truong|ht|p\.|p\s+)/gi, '');
-  s = s.replace(/\b(toa nha|nha|khu|tang|lau)\b/gi, '');
-  s = s.replace(/[\s\-_,]+/g, ' ').trim();
-
-  // Hỗ trợ đảo ngữ: số trước, tòa sau (VD: '103 d71', '103 nhà d7', 'phòng 103 d7')
-  const daoNgu1 = s.match(/^(\d{3}(?:\/\d+)?)\s*([a-z]\d{1,2})$/i);
-  if (daoNgu1) {
-    s = `${daoNgu1[2]}.${daoNgu1[1]}`;
-  } else {
-    const daoNgu2 = s.match(/^([a-z]\d{1,2})\s*(\d{3}(?:\/\d+)?)$/i);
-    if (daoNgu2) {
-      s = `${daoNgu2[1]}.${daoNgu2[2]}`;
-    }
+  // TẦNG 1: Làm sạch chuỗi & trích xuất mã phòng linh hoạt
+  const ketQuaTrichXuat = trichXuatMaPhong(chuoiGoc);
+  if (ketQuaTrichXuat.nhieuMa) {
+    return {
+      hopLe: false,
+      phong: null,
+      phongKhop: null,
+      goiY: [],
+      thongDiep: 'Bạn vừa nhập nhiều mã phòng cùng lúc. Vui lòng chỉ nhập đúng 1 mã phòng (VD: D71.103, A42.102, C11.103/1).'
+    };
   }
 
-  // Dính liền không dấu chấm (VD: 'd71103' -> 'D71.103', 'a42102' -> 'A42.102', 'c11103/1' -> 'C11.103/1')
-  const dinhLien = s.match(/^([a-z]\d{2})(\d{3}(?:\/\d+)?)$/i);
-  if (dinhLien) {
-    s = `${dinhLien[1]}.${dinhLien[2]}`;
-  }
+  const maSach = ketQuaTrichXuat.maSach;
 
-  const maSach = s.toUpperCase();
-
-  // Helper tìm kiếm phòng trong danhSachPhongDb
+  // Helper tìm kiếm phòng chính xác trong danhSachPhongDb (không dùng includes để tránh khớp nhầm chuỗi ngắn)
   function timPhongTheoMa(ma) {
     const maUpper = ma.toUpperCase();
     return danhSachPhongDb.find(p => {
       const tenKd = boDau(p.ten_phong).toUpperCase();
       const tenCotLoi = tenKd.replace(/^(PHONG|HOI TRUONG)\s+/i, '').trim();
-      return tenCotLoi === maUpper || tenKd === maUpper || p.ten_phong.toUpperCase().includes(maUpper);
+      return tenCotLoi === maUpper || tenKd === maUpper;
     });
   }
 

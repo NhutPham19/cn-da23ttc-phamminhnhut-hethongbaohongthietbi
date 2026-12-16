@@ -432,3 +432,55 @@ test('apiTuyenDuong: Tuyến /api/phong chặn KTV ghi dữ liệu (403) và cho
 
   assert.equal(nextAdminGoi, true);
 });
+
+test('chuanHoaPhong: Nhận diện đa dạng dấu cách, sai dấu câu, hoa/thường, Telex đ, dính liền, đảo ngữ và chặn mơ hồ', () => {
+  const cacMauChuanD71103 = [
+    'd71. 103',
+    'd71 . 103',
+    'd71 .103',
+    'd71.103.',
+    'd71, 103',
+    'd71;103',
+    'd71:103',
+    'd71..103',
+    'd71-103',
+    'd71/103',
+    'D71.103',
+    'd71.103',
+    'PHÒNG D71. 103',
+    'PhÒnG d71, 103',
+    'Đ71.103',
+    'd 71 103',
+    'd71103',
+    'd7103',
+    'd71.1o3',
+    '103 nhà d7',
+    'em đang ở phòng học d71, 103 ạ'
+  ];
+
+  for (const dauVao of cacMauChuanD71103) {
+    const kq = chuanHoaPhong(dauVao, mockDanhSachPhong);
+    assert.equal(kq.hopLe, true, `Kỳ vọng hợp lệ cho "${dauVao}", nhận lỗi: ${kq.thongDiep}`);
+    assert.equal(kq.ten_phong, 'Phòng D71.103', `Sai tên phòng cho "${dauVao}"`);
+  }
+
+  // Kiểm tra hậu tố /1 có dấu cách hoặc dấu phẩy + Hội trường viết hoa/thường
+  const kqHauTo1 = chuanHoaPhong('c11. 103 / 1', mockDanhSachPhong);
+  assert.equal(kqHauTo1.hopLe, true);
+  assert.equal(kqHauTo1.ten_phong, 'Phòng C11.103/1');
+
+  const kqHauTo2 = chuanHoaPhong('c11,103/1', mockDanhSachPhong);
+  assert.equal(kqHauTo2.hopLe, true);
+  assert.equal(kqHauTo2.ten_phong, 'Phòng C11.103/1');
+
+  const kqHoiTruong = chuanHoaPhong('HỘI TRƯỜNG d51, 101', mockDanhSachPhong);
+  assert.equal(kqHoiTruong.hopLe, true);
+  assert.equal(kqHoiTruong.ten_phong, 'Hội trường D51.101');
+
+  // Kiểm tra chặn an toàn: thiếu thông tin hoặc nhập 2 phòng cùng lúc
+  assert.equal(chuanHoaPhong('D7', mockDanhSachPhong).hopLe, false);
+  assert.equal(chuanHoaPhong('103', mockDanhSachPhong).hopLe, false);
+  const kqNhieuPhong = chuanHoaPhong('d71.103 hay d71.114', mockDanhSachPhong);
+  assert.equal(kqNhieuPhong.hopLe, false);
+  assert.match(kqNhieuPhong.thongDiep, /nhiều mã phòng/i);
+});
