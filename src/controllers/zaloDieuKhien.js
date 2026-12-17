@@ -928,11 +928,9 @@ async function tiepNhanWebhookZalo(req, res) {
       if (emailCu) {
         const emailDangChoChuan = (emailDangCho || '').toLowerCase();
         const laEmailSinhVien = emailDangChoChuan.endsWith('@st.tvu.edu.vn') || /^\d{8,}@/.test(emailDangChoChuan);
-        const vaiTroMoi = laEmailSinhVien
-          ? 'SINH_VIEN'
-          : (['ADMIN', 'KTV', 'KY_THUAT_VIEN'].includes(emailCu.vai_tro)
-              ? emailCu.vai_tro
-              : duLieuTam.vaiTroXacThuc);
+        const vaiTroMoi = ['ADMIN', 'KTV', 'KY_THUAT_VIEN'].includes(emailCu.vai_tro)
+          ? emailCu.vai_tro
+          : (laEmailSinhVien ? 'SINH_VIEN' : duLieuTam.vaiTroXacThuc);
 
         nguoiDungGan = await prisma.nguoi_dung.update({
           where: { ma_nguoi_dung: emailCu.ma_nguoi_dung },

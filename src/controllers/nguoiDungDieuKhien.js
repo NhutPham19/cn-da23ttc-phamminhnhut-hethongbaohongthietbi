@@ -148,6 +148,14 @@ async function taoNguoiDung(req, res) {
       return res.status(400).json({ thanhCong: false, loi: 'Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0' });
     }
 
+    const emailSach = email ? String(email).trim().slice(0, 100) : null;
+    if (emailSach && ['ADMIN', 'KTV'].includes(vaiTroSach) && emailSach.toLowerCase().endsWith('@st.tvu.edu.vn')) {
+      return res.status(400).json({
+        thanhCong: false,
+        loi: 'Tài khoản nội bộ (Admin/KTV) không được dùng email sinh viên (@st.tvu.edu.vn).'
+      });
+    }
+
     // Kiểm tra trùng tài khoản
     const nguoiDungCu = await prisma.nguoi_dung.findUnique({
       where: { tai_khoan: taiKhoanSach }
@@ -164,7 +172,7 @@ async function taoNguoiDung(req, res) {
         tai_khoan: taiKhoanSach,
         mat_khau_hash: matKhauHash,
         ho_ten: hoTenSach.slice(0, 100),
-        email: email ? String(email).trim().slice(0, 100) : null,
+        email: emailSach,
         so_dien_thoai: sdtSach,
         vai_tro: vaiTroSach,
         chat_id_zalo: chat_id_zalo ? String(chat_id_zalo).trim().slice(0, 50) : null,
@@ -257,6 +265,15 @@ async function capNhatNguoiDung(req, res) {
         return res.status(400).json({ thanhCong: false, loi: 'Mật khẩu mới phải có ít nhất 6 ký tự' });
       }
       duLieuCapNhat.mat_khau_hash = await bcrypt.hash(matKhauMoiStr, SO_VONG_BAM);
+    }
+
+    const emailCuoiCung = duLieuCapNhat.email !== undefined ? duLieuCapNhat.email : nguoiDungHienTai.email;
+    const vaiTroCuoiCung = duLieuCapNhat.vai_tro !== undefined ? duLieuCapNhat.vai_tro : nguoiDungHienTai.vai_tro;
+    if (emailCuoiCung && ['ADMIN', 'KTV', 'KY_THUAT_VIEN'].includes(vaiTroCuoiCung) && String(emailCuoiCung).toLowerCase().endsWith('@st.tvu.edu.vn')) {
+      return res.status(400).json({
+        thanhCong: false,
+        loi: 'Tài khoản nội bộ (Admin/KTV) không được dùng email sinh viên (@st.tvu.edu.vn).'
+      });
     }
 
     const nguoiDungDaSua = await prisma.nguoi_dung.update({

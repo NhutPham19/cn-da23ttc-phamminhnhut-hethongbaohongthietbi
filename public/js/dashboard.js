@@ -1655,13 +1655,47 @@ document.addEventListener('DOMContentLoaded', () => {
         demKetQuaNhanSu.textContent = `Hiển thị ${danhSach.length} tài khoản`;
       }
 
+      const laNguoiBaoHong = vaiTro === 'NGUOI_BAO_HONG';
+      const dauBangNhanSu = document.getElementById('dauBangNhanSu');
+      if (dauBangNhanSu) {
+        const trHead = document.createElement('tr');
+        const cacCot = laNguoiBaoHong
+          ? [
+              { tieuDe: 'Mã', rong: '80px' },
+              { tieuDe: 'Vai trò', rong: '130px' },
+              { tieuDe: 'Email' },
+              { tieuDe: 'Trạng thái', rong: '150px' },
+              { tieuDe: 'Thao tác', rong: '120px', canPhai: true }
+            ]
+          : [
+              { tieuDe: 'Mã NV', rong: '80px' },
+              { tieuDe: 'Tài khoản', rong: '130px' },
+              { tieuDe: 'Họ và tên' },
+              { tieuDe: 'Vai trò', rong: '100px' },
+              { tieuDe: 'Email / SĐT' },
+              { tieuDe: 'Zalo Chat ID' },
+              { tieuDe: 'Trạng thái', rong: '140px' },
+              { tieuDe: 'Thao tác', rong: '160px', canPhai: true }
+            ];
+        cacCot.forEach((cot) => {
+          const th = document.createElement('th');
+          if (cot.rong) th.style.width = cot.rong;
+          if (cot.canPhai) th.className = 'text-end';
+          th.textContent = cot.tieuDe;
+          trHead.appendChild(th);
+        });
+        dauBangNhanSu.replaceChildren(trHead);
+      }
+
       thanBangNhanSu.innerHTML = '';
       if (danhSach.length === 0) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan = 8;
+        td.colSpan = laNguoiBaoHong ? 5 : 8;
         td.className = 'text-center text-muted py-4 fst-italic';
-        td.textContent = tuKhoa ? 'Không tìm thấy tài khoản nào khớp với từ khóa' : 'Chưa có dữ liệu nhân sự';
+        td.textContent = tuKhoa
+          ? 'Không tìm thấy tài khoản nào khớp với từ khóa'
+          : (laNguoiBaoHong ? 'Chưa có dữ liệu người báo hỏng' : 'Chưa có dữ liệu nhân sự');
         tr.appendChild(td);
         thanBangNhanSu.appendChild(tr);
         return;
@@ -1670,69 +1704,90 @@ document.addEventListener('DOMContentLoaded', () => {
       danhSach.forEach((u) => {
         const tr = document.createElement('tr');
 
-        // 1. Mã NV
+        // 1. Mã
         const tdMa = document.createElement('td');
         tdMa.className = 'font-mono fw-bold text-dark';
         tdMa.textContent = `#${u.ma_nguoi_dung}`;
         tr.appendChild(tdMa);
 
-        // 2. Tài khoản
-        const tdTk = document.createElement('td');
-        tdTk.className = 'fw-semibold text-primary font-mono';
-        tdTk.textContent = u.tai_khoan;
-        tr.appendChild(tdTk);
+        if (laNguoiBaoHong) {
+          // 2. Vai trò (Giảng viên / Sinh viên)
+          const tdVaiTro = document.createElement('td');
+          const badgeVaiTro = document.createElement('span');
+          if (u.vai_tro === 'GIANG_VIEN') {
+            badgeVaiTro.className = 'badge bg-primary-subtle text-primary border border-primary-subtle';
+            badgeVaiTro.textContent = 'Giảng viên';
+          } else {
+            badgeVaiTro.className = 'badge bg-secondary-subtle text-secondary border';
+            badgeVaiTro.textContent = 'Sinh viên';
+          }
+          tdVaiTro.appendChild(badgeVaiTro);
+          tr.appendChild(tdVaiTro);
 
-        // 3. Họ và tên
-        const tdTen = document.createElement('td');
-        tdTen.className = 'fw-medium text-dark';
-        tdTen.textContent = u.ho_ten;
-        tr.appendChild(tdTen);
-
-        // 4. Vai trò
-        const tdVaiTro = document.createElement('td');
-        const badgeVaiTro = document.createElement('span');
-        if (u.vai_tro === 'ADMIN') {
-          badgeVaiTro.className = 'badge bg-primary text-white border border-primary';
-          badgeVaiTro.textContent = 'ADMIN';
-        } else if (u.vai_tro === 'GIANG_VIEN') {
-          badgeVaiTro.className = 'badge bg-primary-subtle text-primary border border-primary-subtle font-mono';
-          badgeVaiTro.textContent = '[GV] Giảng viên';
-        } else if (u.vai_tro === 'SINH_VIEN') {
-          badgeVaiTro.className = 'badge bg-secondary-subtle text-secondary border font-mono';
-          badgeVaiTro.textContent = '[SV] Sinh viên';
+          // 3. Email (bỏ SĐT)
+          const tdEmail = document.createElement('td');
+          tdEmail.className = 'small';
+          tdEmail.textContent = u.email || '-';
+          tr.appendChild(tdEmail);
         } else {
-          badgeVaiTro.className = 'badge bg-info-subtle text-info-emphasis border border-info-subtle';
-          badgeVaiTro.textContent = 'KTV';
-        }
-        tdVaiTro.appendChild(badgeVaiTro);
-        tr.appendChild(tdVaiTro);
+          // 2. Tài khoản
+          const tdTk = document.createElement('td');
+          tdTk.className = 'fw-semibold text-primary font-mono';
+          tdTk.textContent = u.tai_khoan;
+          tr.appendChild(tdTk);
 
-        // 5. Email / SĐT
-        const tdLienHe = document.createElement('td');
-        const divEmail = document.createElement('div');
-        divEmail.className = 'small';
-        divEmail.textContent = u.email || '-';
-        const divSdt = document.createElement('div');
-        divSdt.className = 'small text-muted font-mono';
-        divSdt.textContent = u.so_dien_thoai || '';
-        tdLienHe.appendChild(divEmail);
-        if (u.so_dien_thoai) tdLienHe.appendChild(divSdt);
-        tr.appendChild(tdLienHe);
+          // 3. Họ và tên
+          const tdTen = document.createElement('td');
+          tdTen.className = 'fw-medium text-dark';
+          tdTen.textContent = u.ho_ten;
+          tr.appendChild(tdTen);
 
-        // 6. Zalo Chat ID
-        const tdZalo = document.createElement('td');
-        if (u.chat_id_zalo) {
-          const badgeZalo = document.createElement('span');
-          badgeZalo.className = 'badge bg-info-subtle text-info-emphasis border border-info-subtle font-mono';
-          badgeZalo.textContent = u.chat_id_zalo;
-          tdZalo.appendChild(badgeZalo);
-        } else {
-          const spanChua = document.createElement('span');
-          spanChua.className = 'small text-muted fst-italic';
-          spanChua.textContent = 'Chưa gắn';
-          tdZalo.appendChild(spanChua);
+          // 4. Vai trò
+          const tdVaiTro = document.createElement('td');
+          const badgeVaiTro = document.createElement('span');
+          if (u.vai_tro === 'ADMIN') {
+            badgeVaiTro.className = 'badge bg-primary text-white border border-primary';
+            badgeVaiTro.textContent = 'ADMIN';
+          } else if (u.vai_tro === 'GIANG_VIEN') {
+            badgeVaiTro.className = 'badge bg-primary-subtle text-primary border border-primary-subtle font-mono';
+            badgeVaiTro.textContent = '[GV] Giảng viên';
+          } else if (u.vai_tro === 'SINH_VIEN') {
+            badgeVaiTro.className = 'badge bg-secondary-subtle text-secondary border font-mono';
+            badgeVaiTro.textContent = '[SV] Sinh viên';
+          } else {
+            badgeVaiTro.className = 'badge bg-info-subtle text-info-emphasis border border-info-subtle';
+            badgeVaiTro.textContent = 'KTV';
+          }
+          tdVaiTro.appendChild(badgeVaiTro);
+          tr.appendChild(tdVaiTro);
+
+          // 5. Email / SĐT
+          const tdLienHe = document.createElement('td');
+          const divEmail = document.createElement('div');
+          divEmail.className = 'small';
+          divEmail.textContent = u.email || '-';
+          const divSdt = document.createElement('div');
+          divSdt.className = 'small text-muted font-mono';
+          divSdt.textContent = u.so_dien_thoai || '';
+          tdLienHe.appendChild(divEmail);
+          if (u.so_dien_thoai) tdLienHe.appendChild(divSdt);
+          tr.appendChild(tdLienHe);
+
+          // 6. Zalo Chat ID
+          const tdZalo = document.createElement('td');
+          if (u.chat_id_zalo) {
+            const badgeZalo = document.createElement('span');
+            badgeZalo.className = 'badge bg-info-subtle text-info-emphasis border border-info-subtle font-mono';
+            badgeZalo.textContent = u.chat_id_zalo;
+            tdZalo.appendChild(badgeZalo);
+          } else {
+            const spanChua = document.createElement('span');
+            spanChua.className = 'small text-muted fst-italic';
+            spanChua.textContent = 'Chưa gắn';
+            tdZalo.appendChild(spanChua);
+          }
+          tr.appendChild(tdZalo);
         }
-        tr.appendChild(tdZalo);
 
         // 7. Trạng thái
         const tdTt = document.createElement('td');
