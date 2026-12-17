@@ -2411,7 +2411,11 @@ document.addEventListener('DOMContentLoaded', () => {
               oLoai.className = 'cot-loai-phong badge-phong-ly-thuyet';
             }
           }
-          if (oViTri) oViTri.textContent = p.vi_tri || `${p.toa_nha || ''} (${p.khu_vuc || ''})`;
+          if (oViTri) {
+            oViTri.textContent = (p.toa_nha && p.khu_vuc)
+              ? `Tòa nhà ${p.toa_nha}, ${p.khu_vuc}`
+              : (String(p.vi_tri || '').replace(/^[^•]+•\s*/, '').trim() || '-');
+          }
           if (oSoLuot) {
             oSoLuot.textContent = p.so_luot_bao_hong || 0;
             if (p.so_luot_bao_hong > 0) {

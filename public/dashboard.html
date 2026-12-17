@@ -383,45 +383,6 @@
       </div>
       </div><!-- /#khungQuanLyPhongHoc -->
 
-      <!-- MỤC CON 2: QUẢN LÝ DANH MỤC THIẾT BỊ -->
-      <div id="khungQuanLyDanhMucThietBi" class="d-none">
-        <div class="the-trang p-3 mb-3">
-          <div class="row g-2 align-items-center">
-            <div class="col-12 col-md-5">
-              <div class="input-group input-group-sm">
-                <span class="input-group-text bg-white text-secondary border-end-0"><i class="bi bi-search"></i></span>
-                <input type="text" id="timKiemDanhMucThietBi" class="form-control border-start-0 ps-0" placeholder="Tìm tên danh mục hoặc mô tả..." aria-label="Tìm danh mục thiết bị">
-              </div>
-            </div>
-            <div class="col-12 col-md-7 d-flex justify-content-md-end align-items-center gap-2">
-              <span id="demKetQuaDanhMuc" class="small text-muted font-mono"></span>
-              <button id="nutThemDanhMucThietBi" type="button" class="btn btn-sm btn-chinh d-inline-flex align-items-center gap-1">
-                <i class="bi bi-plus-lg"></i> Thêm danh mục
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="the-trang overflow-hidden">
-          <div class="table-responsive">
-            <table class="table bang-du-lieu table-hover mb-0 align-middle">
-              <thead>
-                <tr>
-                  <th style="width: 60px;" class="text-center">STT</th>
-                  <th style="width: 260px;">Tên danh mục</th>
-                  <th>Mô tả phạm vi thiết bị</th>
-                  <th style="width: 140px;" class="text-center">Số lượt báo hỏng</th>
-                  <th style="width: 150px;" class="text-end">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody id="thanBangDanhMucThietBi">
-                <!-- Render động bằng template DOM -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
     </section>
 
     <!-- ======================================================================= -->
@@ -633,7 +594,7 @@
             <thead>
               <tr>
                 <th style="width: 120px;">Mã phòng</th>
-                <th style="width: 220px;">Tên &amp; Phân loại</th>
+                <th style="width: 220px;">Phân loại</th>
                 <th>Vị trí / Tòa nhà &amp; Tầng</th>
                 <th style="width: 160px;">Số lượt báo hỏng</th>
                 <th style="width: 160px;" class="text-end">Thao tác</th>
@@ -1069,8 +1030,9 @@
                 Mã phòng chuẩn TVU <span class="text-danger">*</span>
               </label>
               <input type="text" id="nhapMaPhongChuan" class="form-control font-mono" placeholder="VD: D71.103, A42.102, C11.103/1" required autocomplete="off">
-              <div class="form-text small" style="font-size: 11px;">
-                Định dạng TVU: [Tòa][Khu].[Tầng][Số phòng] (VD: D71.103, A42.205).
+              <div class="mt-2 px-2 py-1 rounded bg-light border text-secondary" style="font-size: 13px; line-height: 1.6;">
+                <div>Định dạng: <span class="font-mono fw-semibold text-primary">[Tòa][Khu].[Tầng][Số phòng]</span></div>
+                <div>Ví dụ: <span class="font-mono fw-semibold text-dark">D71.103, A42.205, C11.103/1</span></div>
               </div>
             </div>
 
@@ -1238,12 +1200,9 @@
       <td>
         <span class="cot-ma-phong fw-bold font-mono text-dark" style="font-size: 13.5px;"></span>
       </td>
-      <!-- Cột 2: Tên & Phân loại -->
+      <!-- Cột 2: Phân loại -->
       <td>
-        <div class="cot-ten-phong fw-semibold text-dark" style="font-size: 13.5px;"></div>
-        <div class="mt-1">
-          <span class="cot-loai-phong badge"></span>
-        </div>
+        <span class="cot-loai-phong badge"></span>
       </td>
       <!-- Cột 3: Vị trí / Tòa nhà & Tầng -->
       <td>
