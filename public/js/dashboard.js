@@ -1795,11 +1795,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('nguoiDungSdt').value = '';
     document.getElementById('nguoiDungEmail').value = '';
     document.getElementById('nguoiDungChatIdZalo').value = '';
-    const mkEl = document.getElementById('nguoiDungMatKhau');
-    mkEl.value = '';
-    mkEl.required = false;
-    document.getElementById('nhanMatKhau').innerHTML = 'Mật khẩu <span class="text-muted fw-normal small">(Mặc định: tvu123)</span>';
-    document.getElementById('goiYMatKhau').textContent = 'Để trống sẽ tự động đặt mật khẩu mặc định là tvu123.';
     bsModalNguoiDung.show();
   }
 
@@ -1815,11 +1810,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('nguoiDungSdt').value = u.so_dien_thoai || '';
     document.getElementById('nguoiDungEmail').value = u.email || '';
     document.getElementById('nguoiDungChatIdZalo').value = u.chat_id_zalo || '';
-    const mkEl = document.getElementById('nguoiDungMatKhau');
-    mkEl.value = '';
-    mkEl.required = false;
-    document.getElementById('nhanMatKhau').innerHTML = 'Mật khẩu mới (Tùy chọn)';
-    document.getElementById('goiYMatKhau').textContent = 'Để trống nếu không muốn đổi mật khẩu. Nếu đổi, nhập tối thiểu 6 ký tự.';
     bsModalNguoiDung.show();
   }
 
@@ -1903,7 +1893,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const sdt = document.getElementById('nguoiDungSdt').value.trim();
       const email = document.getElementById('nguoiDungEmail').value.trim();
       const chatIdZalo = document.getElementById('nguoiDungChatIdZalo').value.trim();
-      const matKhau = document.getElementById('nguoiDungMatKhau').value;
 
       // Ràng buộc số điện thoại: Bắt buộc, đúng 10 chữ số, bắt đầu bằng số 0
       if (!sdt) {
@@ -1931,9 +1920,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (laThemMoi) {
         duLieu.tai_khoan = taiKhoan;
-        duLieu.mat_khau = matKhau || 'tvu123';
-      } else {
-        if (matKhau) duLieu.mat_khau_moi = matKhau;
       }
 
       let phanHoi;

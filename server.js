@@ -18,8 +18,14 @@ app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 app.use(cookieParser());
 
-// Phục vụ tệp tĩnh Web Dashboard (Giao diện)
-app.use(express.static(path.join(__dirname, 'public')));
+// Phục vụ tệp tĩnh Web Dashboard (Giao diện) — luôn kiểm tra lại bản mới khi deploy
+app.use(express.static(path.join(__dirname, 'public'), {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.html') || filePath.endsWith('.js') || filePath.endsWith('.css')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  }
+}));
 
 // Endpoint siêu nhẹ dành cho UptimeRobot ping chống ngủ đông (không truy vấn DB)
 app.get('/health', (req, res) => {
