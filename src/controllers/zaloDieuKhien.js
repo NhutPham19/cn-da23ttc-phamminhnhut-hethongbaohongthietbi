@@ -519,9 +519,13 @@ async function tiepNhanWebhookZalo(req, res) {
         return;
       }
 
-      // KTV/Admin đã đăng ký chat Zalo được xem mọi yêu cầu; người báo hỏng chỉ xem yêu cầu của chính mình
+      // Chỉ KTV/Admin đã đăng ký chat Zalo mới được xem mọi yêu cầu; người báo hỏng chỉ xem yêu cầu của chính mình
       const laNhanVien = await prisma.nguoi_dung.findFirst({
-        where: { chat_id_zalo: chatId, trang_thai_hoat_dong: true },
+        where: {
+          chat_id_zalo: chatId,
+          trang_thai_hoat_dong: true,
+          vai_tro: { in: ['ADMIN', 'KTV'] }
+        },
         select: { ma_nguoi_dung: true }
       });
 
@@ -679,7 +683,7 @@ async function tiepNhanWebhookZalo(req, res) {
         const ktEmailTruoc = phanLoaiVaiTroQuaEmail(vanBanSach);
         if (ktEmailTruoc.hopLe) {
           const ktSpamOtp = kiemTraGioiHanGuiOtp(ktEmailTruoc.email);
-          if (ktSpamOtp.biChan) {
+          if (!ktSpamOtp.duocPhep) {
             await guiTinNhanZalo(
               chatId,
               `⏳ Bạn vừa yêu cầu gửi OTP. Vui lòng thử lại sau ${ktSpamOtp.soGiayConLai} giây.`
@@ -690,7 +694,7 @@ async function tiepNhanWebhookZalo(req, res) {
           const tenNguoiNhan = ktEmailTruoc.vaiTro === 'GIANG_VIEN'
             ? `Thầy/Cô (${ktEmailTruoc.tienTo})`
             : `Sinh viên (${ktEmailTruoc.tienTo})`;
-          const kqGuiEmail = await guiEmailOtp(ktEmailTruoc.email, tenNguoiNhan, maOtp);
+          await guiEmailOtp(ktEmailTruoc.email, tenNguoiNhan, maOtp, 'XAC_THUC_ZALO');
 
           await prisma.phien_hoi_thoai_zalo.upsert({
             where: { ma_nguoi_bao_zalo: chatId },
@@ -714,13 +718,10 @@ async function tiepNhanWebhookZalo(req, res) {
             }
           });
 
-          let thongBao =
+          const thongBao =
             `📧 Hệ thống đã gửi mã OTP 6 chữ số đến email:\n👉 ${ktEmailTruoc.email}\n\n` +
             `Vui lòng kiểm tra Hộp thư đến (hoặc Thư rác/Spam) và nhập mã 6 số vào đây để xác nhận (Mã có hiệu lực trong 5 phút).\n\n` +
             `(💡 Gõ "doi email" nếu nhập nhầm địa chỉ email)`;
-          if (kqGuiEmail.fallback) {
-            thongBao += `\n\n🔑 Mã OTP thử nghiệm (Fallback Mode): ${maOtp}`;
-          }
           await guiTinNhanZalo(chatId, thongBao);
           return;
         }
@@ -839,7 +840,7 @@ async function tiepNhanWebhookZalo(req, res) {
       }
 
       const ktSpamOtp = kiemTraGioiHanGuiOtp(kqEmail.email);
-      if (ktSpamOtp.biChan) {
+      if (!ktSpamOtp.duocPhep) {
         await guiTinNhanZalo(
           chatId,
           `⏳ Bạn vừa yêu cầu gửi OTP. Vui lòng thử lại sau ${ktSpamOtp.soGiayConLai} giây.`
@@ -851,20 +852,17 @@ async function tiepNhanWebhookZalo(req, res) {
       const tenNguoiNhan = kqEmail.vaiTro === 'GIANG_VIEN'
         ? `Thầy/Cô (${kqEmail.tienTo})`
         : `Sinh viên (${kqEmail.tienTo})`;
-      const ketQuaGuiEmail = await guiEmailOtp(kqEmail.email, tenNguoiNhan, maOtp);
+      await guiEmailOtp(kqEmail.email, tenNguoiNhan, maOtp, 'XAC_THUC_ZALO');
 
       duLieuTam.emailChoXacThuc = kqEmail.email;
       duLieuTam.vaiTroXacThuc = kqEmail.vaiTro;
       duLieuTam.tienToEmail = kqEmail.tienTo;
       await capNhatPhien(chatId, -2, duLieuTam);
 
-      let thongBao =
+      const thongBao =
         `📧 Hệ thống đã gửi mã OTP 6 chữ số đến email:\n👉 ${kqEmail.email}\n\n` +
         `Vui lòng kiểm tra Hộp thư đến (hoặc Thư rác/Spam) và nhập mã 6 số vào đây để xác nhận (Mã có hiệu lực trong 5 phút).\n\n` +
         `(💡 Gõ "doi email" nếu nhập nhầm địa chỉ email)`;
-      if (ketQuaGuiEmail.fallback) {
-        thongBao += `\n\n🔑 Mã OTP thử nghiệm (Fallback Mode): ${maOtp}`;
-      }
       await guiTinNhanZalo(chatId, thongBao);
       return;
     }
@@ -891,7 +889,7 @@ async function tiepNhanWebhookZalo(req, res) {
       const emailDangCho = duLieuTam.emailChoXacThuc;
       const ketQuaXacThuc = xacThucMaOtp(emailDangCho, maOtpNhap);
       if (!ketQuaXacThuc.hopLe) {
-        if (ketQuaXacThuc.hetLuot) {
+        if (ketQuaXacThuc.maLoi === 'VUOT_SO_LAN_SAI') {
           await capNhatPhien(chatId, -1, {});
           await guiTinNhanZalo(
             chatId,
@@ -901,15 +899,24 @@ async function tiepNhanWebhookZalo(req, res) {
         }
         await guiTinNhanZalo(
           chatId,
-          `❌ ${ketQuaXacThuc.lyDo || 'Mã OTP không chính xác hoặc đã hết hạn'}.\n(Còn ${ketQuaXacThuc.soLanConLai || 0} lần thử. Gõ "doi email" nếu muốn đổi email khác):`
+          `❌ ${ketQuaXacThuc.thongBao || 'Mã OTP không chính xác hoặc đã hết hạn.'}\n(Gõ "doi email" nếu muốn đổi email khác):`
         );
         return;
       }
 
       // Lưu liên kết định danh vào bảng nguoi_dung (giữ nguyên 6 bảng)
       const emailCu = await prisma.nguoi_dung.findFirst({
-        where: { email: emailDangCho }
+        where: { email: { equals: emailDangCho, mode: 'insensitive' } }
       });
+
+      if (emailCu && !emailCu.trang_thai_hoat_dong) {
+        await xoaPhien(chatId);
+        await guiTinNhanZalo(
+          chatId,
+          `⛔ Tài khoản gắn với email ${emailDangCho} đã bị khóa do vi phạm quy định. Vui lòng liên hệ Quản trị viên để được hỗ trợ.`
+        );
+        return;
+      }
 
       // Giải phóng chat_id_zalo nếu tài khoản khác đang giữ để không xung đột
       await prisma.nguoi_dung.updateMany({
@@ -931,8 +938,7 @@ async function tiepNhanWebhookZalo(req, res) {
           where: { ma_nguoi_dung: emailCu.ma_nguoi_dung },
           data: {
             chat_id_zalo: chatId,
-            vai_tro: vaiTroMoi,
-            trang_thai_hoat_dong: true
+            vai_tro: vaiTroMoi
           }
         });
       } else {

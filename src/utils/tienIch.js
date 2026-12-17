@@ -449,12 +449,11 @@ function tuDongGanMucDoUuTien(moTaLoi = '', viTriPhong = '') {
 /**
  * Phân loại vai trò người dùng (SINH_VIEN / GIANG_VIEN) qua địa chỉ email
  * Quy tắc:
- * 1. Email hợp lệ:
+ * 1. Email hợp lệ (CHỈ chấp nhận email trường ĐH Trà Vinh cấp):
  *    - Đuôi @st.tvu.edu.vn hoặc @tvu.edu.vn
- *    - Hoặc @gmail.com (khi process.env.CHO_PHEP_EMAIL_DEMO !== 'false')
  * 2. Phân loại vai trò:
  *    - SINH_VIEN: Nếu đuôi @st.tvu.edu.vn HOẶC tiền tố trước @ bắt đầu bằng dãy số >= 8 chữ số (MSSV)
- *    - GIANG_VIEN: Nếu đuôi @tvu.edu.vn (hoặc email có chứa từ 'gv' trong tiền tố)
+ *    - GIANG_VIEN: Nếu đuôi @tvu.edu.vn (và tiền tố không phải MSSV)
  * @param {string} email
  * @returns {{ hopLe: boolean, vaiTro?: 'SINH_VIEN'|'GIANG_VIEN', email?: string, tienTo?: string, lyDoLoi?: string }}
  */
@@ -465,12 +464,10 @@ function phanLoaiVaiTroQuaEmail(email) {
   }
 
   const [tienTo, tenMien] = emailSach.split('@');
-  const choPhepDemo = process.env.CHO_PHEP_EMAIL_DEMO !== 'false';
+  const laDomainSinhVien = tenMien === 'st.tvu.edu.vn';
+  const laDomainTvu = tenMien === 'tvu.edu.vn';
 
-  const laTvuChuan = tenMien === 'tvu.edu.vn' || tenMien === 'st.tvu.edu.vn';
-  const laGmailDemo = choPhepDemo && (tenMien === 'gmail.com' || tenMien === 'googlemail.com');
-
-  if (!laTvuChuan && !laGmailDemo) {
+  if (!laDomainSinhVien && !laDomainTvu) {
     return {
       hopLe: false,
       lyDoLoi: 'Vui lòng sử dụng địa chỉ email ĐH Trà Vinh cấp (@st.tvu.edu.vn hoặc @tvu.edu.vn).'
@@ -479,11 +476,11 @@ function phanLoaiVaiTroQuaEmail(email) {
 
   // Nhận diện Sinh viên: Có đuôi @st.tvu.edu.vn HOẶC tiền tố trước @ bắt đầu bằng dãy số >= 8 chữ số (MSSV)
   const laMssv = /^\d{8,}/.test(tienTo);
-  if (tenMien === 'st.tvu.edu.vn' || laMssv) {
+  if (laDomainSinhVien || laMssv) {
     return { hopLe: true, vaiTro: 'SINH_VIEN', email: emailSach, tienTo };
   }
 
-  // Còn lại là Giảng viên / Cán bộ
+  // Còn lại là Giảng viên / Cán bộ (@tvu.edu.vn)
   return { hopLe: true, vaiTro: 'GIANG_VIEN', email: emailSach, tienTo };
 }
 

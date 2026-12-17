@@ -967,7 +967,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const ktvTen = yeuCauDangXem.ky_thuat_vien ? yeuCauDangXem.ky_thuat_vien.ho_ten : 'Chưa phân công';
       const thongTinPhuEl = document.getElementById('chiTietThongTinPhu');
       if (thongTinPhuEl) {
-        thongTinPhuEl.textContent = `Tạo lúc: ${dinhDangNgayGio(yeuCauDangXem.thoi_gian_tao)} • KTV phụ trách: ${ktvTen}`;
+        thongTinPhuEl.textContent = `Tạo lúc: ${dinhDangNgayGio(yeuCauDangXem.thoi_gian_tao)}`;
       }
 
       // 2. Cột trái: Khối thông tin nhanh 2 cột (Chống XSS 100%)
@@ -1088,7 +1088,9 @@ document.addEventListener('DOMContentLoaded', () => {
           thoiGian.textContent = dinhDangNgayGioNgan(item.thoi_gian_ghi || item.thoi_gian_tao);
 
           let noiDungDong2 = nguoiThucHien;
-          if (item.ghi_chu) {
+          if (item.trang_thai === 'CHO_XU_LY' && nguoiThucHien.startsWith('Người báo:')) {
+            noiDungDong2 = nguoiThucHien;
+          } else if (item.ghi_chu) {
             let ghiChuSach = item.ghi_chu;
             // Xóa phần lặp lại "từ [SV: ...]" hoặc "từ Zalo Bot (...)" nếu dòng đã ghi thông tin Người báo
             if (nguoiThucHien.startsWith('Người báo:') && ghiChuSach.includes('từ ')) {

@@ -141,10 +141,8 @@ test('xacThucDieuKhien: Test 6 - Đặt lại mật khẩu thành công qua OTP 
 
   const banGocFindFirst = prisma.nguoi_dung.findFirst;
   const banGocUpdate = prisma.nguoi_dung.update;
-  const banGocExecuteRawUnsafe = prisma.$executeRawUnsafe;
 
   let duLieuCapNhat = null;
-  let rawSqlDaGoi = null;
 
   prisma.nguoi_dung.findFirst = async () => ({
     ma_nguoi_dung: 2,
@@ -157,11 +155,6 @@ test('xacThucDieuKhien: Test 6 - Đặt lại mật khẩu thành công qua OTP 
   prisma.nguoi_dung.update = async ({ where, data }) => {
     duLieuCapNhat = { where, data };
     return { ma_nguoi_dung: where.ma_nguoi_dung, ...data };
-  };
-
-  prisma.$executeRawUnsafe = async (sql, ...params) => {
-    rawSqlDaGoi = { sql, params };
-    return 1;
   };
 
   try {
@@ -189,6 +182,7 @@ test('xacThucDieuKhien: Test 6 - Đặt lại mật khẩu thành công qua OTP 
 
     assert.strictEqual(statusCode, 200);
     assert.strictEqual(responseData.thanhCong, true);
+    assert.strictEqual(responseData.tai_khoan, 'ktv_an');
     assert.ok(duLieuCapNhat);
     assert.strictEqual(duLieuCapNhat.where.ma_nguoi_dung, 2);
 
@@ -196,14 +190,11 @@ test('xacThucDieuKhien: Test 6 - Đặt lại mật khẩu thành công qua OTP 
     const dungMk = await bcrypt.compare(matKhauMoi, duLieuCapNhat.data.mat_khau_hash);
     assert.strictEqual(dungMk, true);
 
-    // Cờ doi_mat_khau_lan_dau được cập nhật thành false qua raw query
-    assert.ok(rawSqlDaGoi);
-    assert.match(rawSqlDaGoi.sql, /doi_mat_khau_lan_dau.*=.*false/i);
-    assert.strictEqual(rawSqlDaGoi.params[0], 2);
+    // Cờ doi_mat_khau_lan_dau được cập nhật thành false trực tiếp qua Prisma
+    assert.strictEqual(duLieuCapNhat.data.doi_mat_khau_lan_dau, false);
   } finally {
     prisma.nguoi_dung.findFirst = banGocFindFirst;
     prisma.nguoi_dung.update = banGocUpdate;
-    prisma.$executeRawUnsafe = banGocExecuteRawUnsafe;
   }
 });
 

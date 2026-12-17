@@ -51,27 +51,27 @@ test('phanLoaiVaiTroQuaEmail: Nhận diện chính xác Sinh viên qua đuôi st
   const kqSv2 = phanLoaiVaiTroQuaEmail('110123999@tvu.edu.vn');
   assert.equal(kqSv2.hopLe, true);
   assert.equal(kqSv2.vaiTro, 'SINH_VIEN');
-
-  const kqSvDemo = phanLoaiVaiTroQuaEmail('110123252demo@gmail.com');
-  assert.equal(kqSvDemo.hopLe, true);
-  assert.equal(kqSvDemo.vaiTro, 'SINH_VIEN');
 });
 
-test('phanLoaiVaiTroQuaEmail: Nhận diện Giảng viên qua đuôi tvu.edu.vn và tên cán bộ', () => {
+test('phanLoaiVaiTroQuaEmail: Nhận diện Giảng viên qua đuôi tvu.edu.vn', () => {
   const kqGv1 = phanLoaiVaiTroQuaEmail('quocnk@tvu.edu.vn');
   assert.equal(kqGv1.hopLe, true);
   assert.equal(kqGv1.vaiTro, 'GIANG_VIEN');
   assert.equal(kqGv1.tienTo, 'quocnk');
-
-  const kqGvDemo = phanLoaiVaiTroQuaEmail('gv.quocnk@gmail.com');
-  assert.equal(kqGvDemo.hopLe, true);
-  assert.equal(kqGvDemo.vaiTro, 'GIANG_VIEN');
 });
 
-test('phanLoaiVaiTroQuaEmail: Từ chối các email ngoài tên miền được phép', () => {
-  const kqLoi = phanLoaiVaiTroQuaEmail('sinhvien@yahoo.com');
-  assert.equal(kqLoi.hopLe, false);
-  assert.ok(kqLoi.lyDoLoi.includes('ĐH Trà Vinh'));
+test('phanLoaiVaiTroQuaEmail: Từ chối mọi email ngoài tên miền TVU (bao gồm sv.tvu.edu.vn, gmail.com và yahoo.com)', () => {
+  const kqSvCu = phanLoaiVaiTroQuaEmail('110123252@sv.tvu.edu.vn');
+  assert.equal(kqSvCu.hopLe, false);
+  assert.ok(kqSvCu.lyDoLoi.includes('ĐH Trà Vinh'));
+
+  const kqYahoo = phanLoaiVaiTroQuaEmail('sinhvien@yahoo.com');
+  assert.equal(kqYahoo.hopLe, false);
+  assert.ok(kqYahoo.lyDoLoi.includes('ĐH Trà Vinh'));
+
+  const kqGmail = phanLoaiVaiTroQuaEmail('gv.quocnk@gmail.com');
+  assert.equal(kqGmail.hopLe, false);
+  assert.ok(kqGmail.lyDoLoi.includes('ĐH Trà Vinh'));
 });
 
 test('kiemTraLaSinhVien: Kiểm tra chính xác vai trò Sinh viên', () => {
@@ -1277,4 +1277,149 @@ test('zaloDieuKhien: kiemTraSpamTinNhanLienTuc chặn gửi tin nhắn lặp l�
 
   const ketQua3 = kiemTraSpamTinNhanLienTuc('chat-spam-test', '110123252@st.tvu.edu.vn', true);
   assert.equal(ketQua3, false);
+});
+
+test('zaloDieuKhien: Sinh viên đã xác thực KHÔNG thể tracuu phiếu của người khác', async () => {
+  const tinNhanDaGui = [];
+  const banGocGuiTin = zaloDichVu.guiTinNhanZalo;
+  const banGocFindFirstUser = prisma.nguoi_dung.findFirst;
+  const banGocFindFirstYc = prisma.yeu_cau_bao_hong.findFirst;
+  let whereDaTruyVan = null;
+
+  zaloDichVu.guiTinNhanZalo = async (chatId, text) => {
+    tinNhanDaGui.push({ chatId, text });
+  };
+  prisma.nguoi_dung.findFirst = async ({ where }) => {
+    if (where.vai_tro) return null; // SV không phải nhân viên ADMIN/KTV
+    return { ma_nguoi_dung: 50, vai_tro: 'SINH_VIEN', trang_thai_hoat_dong: true, chat_id_zalo: 'chat-sv-tracuu' };
+  };
+  prisma.yeu_cau_bao_hong.findFirst = async ({ where }) => {
+    whereDaTruyVan = where;
+    return null;
+  };
+
+  try {
+    const { req, res } = taoReqRes({
+      body: {
+        event_name: 'message.text.received',
+        message: { chat: { id: 'chat-sv-tracuu' }, text: 'tracuu #YC202612166003' }
+      }
+    });
+    await zaloDieuKhien.tiepNhanWebhookZalo(req, res);
+    assert.equal(whereDaTruyVan.ma_nguoi_bao_zalo, 'chat-sv-tracuu');
+    assert.ok(tinNhanDaGui[0].text.includes('Không tìm thấy yêu cầu'));
+  } finally {
+    zaloDichVu.guiTinNhanZalo = banGocGuiTin;
+    prisma.nguoi_dung.findFirst = banGocFindFirstUser;
+    prisma.yeu_cau_bao_hong.findFirst = banGocFindFirstYc;
+  }
+});
+
+test('zaloDieuKhien: Tài khoản bị khóa KHÔNG thể tự mở khóa bằng cách xác thực lại OTP', async () => {
+  const otpDichVu = require('../src/services/otpDichVu');
+  const maOtp = otpDichVu.taoVaLuuOtp('110123888@st.tvu.edu.vn', 6);
+  const tinNhanDaGui = [];
+  let daGoiUpdateUser = false;
+
+  const banGocGuiTin = zaloDichVu.guiTinNhanZalo;
+  const banGocFindFirst = prisma.nguoi_dung.findFirst;
+  const banGocUpdate = prisma.nguoi_dung.update;
+  const banGocFindUniquePhien = prisma.phien_hoi_thoai_zalo.findUnique;
+  const banGocDeleteManyPhien = prisma.phien_hoi_thoai_zalo.deleteMany;
+
+  zaloDichVu.guiTinNhanZalo = async (chatId, text) => {
+    tinNhanDaGui.push({ chatId, text });
+  };
+  prisma.nguoi_dung.findFirst = async ({ where }) => {
+    if (where.chat_id_zalo) return null;
+    return { ma_nguoi_dung: 88, email: '110123888@st.tvu.edu.vn', vai_tro: 'SINH_VIEN', trang_thai_hoat_dong: false };
+  };
+  prisma.nguoi_dung.update = async () => {
+    daGoiUpdateUser = true;
+    return {};
+  };
+  prisma.phien_hoi_thoai_zalo.findUnique = async () => ({
+    ma_nguoi_bao_zalo: 'chat-sv-bikhoa',
+    buoc_hien_tai: -2,
+    du_lieu_tam: { emailChoXacThuc: '110123888@st.tvu.edu.vn', vaiTroXacThuc: 'SINH_VIEN', tienToEmail: '110123888' },
+    thoi_gian_cap_nhat: new Date()
+  });
+  prisma.phien_hoi_thoai_zalo.deleteMany = async () => ({ count: 1 });
+
+  try {
+    const { req, res } = taoReqRes({
+      body: {
+        event_name: 'message.text.received',
+        message: { chat: { id: 'chat-sv-bikhoa' }, text: maOtp }
+      }
+    });
+    await zaloDieuKhien.tiepNhanWebhookZalo(req, res);
+    assert.equal(daGoiUpdateUser, false);
+    assert.ok(tinNhanDaGui[0].text.includes('đã bị khóa'));
+  } finally {
+    zaloDichVu.guiTinNhanZalo = banGocGuiTin;
+    prisma.nguoi_dung.findFirst = banGocFindFirst;
+    prisma.nguoi_dung.update = banGocUpdate;
+    prisma.phien_hoi_thoai_zalo.findUnique = banGocFindUniquePhien;
+    prisma.phien_hoi_thoai_zalo.deleteMany = banGocDeleteManyPhien;
+  }
+});
+
+test('zaloDieuKhien: Chống spam gửi lại OTP trong 60 giây và reset phiên về -1 sau 5 lần nhập sai OTP', async () => {
+  const otpDichVu = require('../src/services/otpDichVu');
+  otpDichVu._khoLuuTruOtp.clear();
+  otpDichVu.taoVaLuuOtp('110123777@st.tvu.edu.vn', 6);
+
+  const tinNhanDaGui = [];
+  let buocCapNhatCuoi = null;
+  const banGocGuiTin = zaloDichVu.guiTinNhanZalo;
+  const banGocFindFirst = prisma.nguoi_dung.findFirst;
+  const banGocFindUniquePhien = prisma.phien_hoi_thoai_zalo.findUnique;
+  const banGocUpdatePhien = prisma.phien_hoi_thoai_zalo.update;
+
+  zaloDichVu.guiTinNhanZalo = async (chatId, text) => {
+    tinNhanDaGui.push({ chatId, text });
+  };
+  prisma.nguoi_dung.findFirst = async () => null;
+  prisma.phien_hoi_thoai_zalo.findUnique = async () => ({
+    ma_nguoi_bao_zalo: 'chat-sv-otp-limit',
+    buoc_hien_tai: -1,
+    du_lieu_tam: {},
+    thoi_gian_cap_nhat: new Date()
+  });
+  prisma.phien_hoi_thoai_zalo.update = async ({ data }) => {
+    buocCapNhatCuoi = data.buoc_hien_tai;
+    return {};
+  };
+
+  try {
+    // 1. Chặn gửi lại OTP trong 60s
+    const { req: r1, res: s1 } = taoReqRes({
+      body: { event_name: 'message.text.received', message: { chat: { id: 'chat-sv-otp-limit' }, text: '110123777@st.tvu.edu.vn' } }
+    });
+    await zaloDieuKhien.tiepNhanWebhookZalo(r1, s1);
+    assert.ok(tinNhanDaGui[0].text.includes('Vui lòng thử lại sau'));
+
+    // 2. Nhập sai OTP 5 lần -> phải reset phiên về -1
+    prisma.phien_hoi_thoai_zalo.findUnique = async () => ({
+      ma_nguoi_bao_zalo: 'chat-sv-otp-limit',
+      buoc_hien_tai: -2,
+      du_lieu_tam: { emailChoXacThuc: '110123777@st.tvu.edu.vn', vaiTroXacThuc: 'SINH_VIEN', tienToEmail: '110123777' },
+      thoi_gian_cap_nhat: new Date()
+    });
+    for (let i = 1; i <= 5; i++) {
+      const { req: rOtp, res: sOtp } = taoReqRes({
+        body: { event_name: 'message.text.received', message: { chat: { id: 'chat-sv-otp-limit' }, text: '000000' } }
+      });
+      await zaloDieuKhien.tiepNhanWebhookZalo(rOtp, sOtp);
+    }
+    assert.equal(buocCapNhatCuoi, -1);
+    assert.ok(tinNhanDaGui[tinNhanDaGui.length - 1].text.includes('sai OTP quá 5 lần'));
+  } finally {
+    zaloDichVu.guiTinNhanZalo = banGocGuiTin;
+    prisma.nguoi_dung.findFirst = banGocFindFirst;
+    prisma.phien_hoi_thoai_zalo.findUnique = banGocFindUniquePhien;
+    prisma.phien_hoi_thoai_zalo.update = banGocUpdatePhien;
+    otpDichVu._khoLuuTruOtp.clear();
+  }
 });

@@ -54,16 +54,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function datDemNguocGuiLai(soGiay = 60) {
     const nutGuiLai = document.getElementById('nutGuiLaiOtp');
-    const demEl = document.getElementById('demNguocOtp');
-    if (!nutGuiLai || !demEl) return;
+    if (!nutGuiLai) return;
 
     if (boDemNguocInterval) clearInterval(boDemNguocInterval);
 
     nutGuiLai.disabled = true;
     nutGuiLai.classList.add('text-muted');
-    demEl.textContent = soGiay;
 
     let dem = soGiay;
+    nutGuiLai.textContent = `Gửi lại mã OTP (${dem}s)`;
     boDemNguocInterval = setInterval(() => {
       dem -= 1;
       if (dem <= 0) {
@@ -72,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
         nutGuiLai.classList.remove('text-muted');
         nutGuiLai.textContent = 'Gửi lại mã OTP';
       } else {
-        demEl.textContent = dem;
+        nutGuiLai.textContent = `Gửi lại mã OTP (${dem}s)`;
       }
     }, 1000);
   }
@@ -430,8 +429,8 @@ document.addEventListener('DOMContentLoaded', () => {
           Toast.fire({ icon: 'success', title: 'Đặt lại mật khẩu thành công! Vui lòng đăng nhập.' });
         }
 
-        // Tự động điền email vào ô đăng nhập & focus ô mật khẩu
-        if (oTaiKhoan) oTaiKhoan.value = emailHienTaiOtp;
+        // Tự động điền tên tài khoản (nếu backend trả về) & focus ô mật khẩu
+        if (oTaiKhoan && ketQua.tai_khoan) oTaiKhoan.value = ketQua.tai_khoan;
         if (oMatKhau) {
           oMatKhau.value = '';
           oMatKhau.focus();

@@ -113,7 +113,7 @@ async function layDanhSachPhong(req, res) {
  */
 async function taoPhongMoi(req, res) {
   try {
-    const { ma_phong_chuan, loai_phong = 'Phòng lý thuyết', ten_phong } = req.body;
+    const { ma_phong_chuan, loai_phong = 'Phòng lý thuyết', ten_phong } = req.body || {};
 
     let maChuan = (ma_phong_chuan || '').trim().toUpperCase();
 
@@ -196,7 +196,7 @@ async function capNhatPhong(req, res) {
       return res.status(400).json({ thanhCong: false, loi: 'Mã định danh phòng không hợp lệ.' });
     }
 
-    const { ma_phong_chuan, loai_phong, ten_phong } = req.body;
+    const { ma_phong_chuan, loai_phong, ten_phong } = req.body || {};
 
     // 1. Kiểm tra phòng tồn tại
     const phongCu = await prisma.phong.findUnique({

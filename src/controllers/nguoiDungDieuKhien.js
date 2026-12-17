@@ -4,7 +4,7 @@ const prisma = require('../config/coSoDuLieu');
 const { boDau } = require('../utils/tienIch');
 
 const SO_VONG_BAM = 10;
-const VAI_TRO_HOP_LE = ['ADMIN', 'KTV', 'KY_THUAT_VIEN', 'GIANG_VIEN', 'SINH_VIEN', 'NOI_BO', 'TAT_CA', 'NGUOI_BAO_HONG'];
+const VAI_TRO_LUU_HOP_LE = ['ADMIN', 'KTV', 'GIANG_VIEN', 'SINH_VIEN'];
 
 // Trường cần select để ẩn mật khẩu hash an toàn 100%
 const SELECT_NGUOI_DUNG_AN_TOAN = {
@@ -80,6 +80,20 @@ async function layDanhSachNguoiDung(req, res) {
       });
     }
 
+    const THU_TU_VAI_TRO = {
+      ADMIN: 1,
+      KTV: 2,
+      KY_THUAT_VIEN: 2,
+      GIANG_VIEN: 3,
+      SINH_VIEN: 4
+    };
+    ketQuaCuoi = [...ketQuaCuoi].sort((a, b) => {
+      const uuTienA = THU_TU_VAI_TRO[a.vai_tro] || 5;
+      const uuTienB = THU_TU_VAI_TRO[b.vai_tro] || 5;
+      if (uuTienA !== uuTienB) return uuTienA - uuTienB;
+      return (a.ma_nguoi_dung || 0) - (b.ma_nguoi_dung || 0);
+    });
+
     return res.status(200).json({
       thanhCong: true,
       thanh_cong: true,
@@ -121,7 +135,7 @@ async function taoNguoiDung(req, res) {
     if (!hoTenSach) {
       return res.status(400).json({ thanhCong: false, loi: 'Họ tên không được để trống' });
     }
-    if (!VAI_TRO_HOP_LE.includes(vaiTroSach)) {
+    if (!VAI_TRO_LUU_HOP_LE.includes(vaiTroSach)) {
       return res.status(400).json({ thanhCong: false, loi: 'Vai trò phải là ADMIN hoặc KTV' });
     }
 
@@ -154,16 +168,11 @@ async function taoNguoiDung(req, res) {
         so_dien_thoai: sdtSach,
         vai_tro: vaiTroSach,
         chat_id_zalo: chat_id_zalo ? String(chat_id_zalo).trim().slice(0, 50) : null,
-        trang_thai_hoat_dong: true
+        trang_thai_hoat_dong: true,
+        doi_mat_khau_lan_dau: true
       },
       select: SELECT_NGUOI_DUNG_AN_TOAN
     });
-
-    // Đánh dấu bắt buộc đổi mật khẩu ở lần đăng nhập đầu tiên
-    await prisma.$executeRawUnsafe(
-      'UPDATE "public"."nguoi_dung" SET "doi_mat_khau_lan_dau" = true WHERE "ma_nguoi_dung" = $1',
-      nguoiDungMoi.ma_nguoi_dung
-    ).catch(() => {});
 
     return res.status(201).json({
       thanhCong: true,
@@ -201,7 +210,7 @@ async function capNhatNguoiDung(req, res) {
 
     // Chốt chặn: Không cho Admin tự hạ quyền của chính mình
     if (maNguoiDung === req.nguoiDung?.ma_nguoi_dung) {
-      if (vai_tro && vai_tro.toUpperCase() !== 'ADMIN') {
+      if (vai_tro !== undefined && String(vai_tro).toUpperCase().trim() !== 'ADMIN') {
         return res.status(400).json({ thanhCong: false, loi: 'Không thể tự hạ quyền của chính mình' });
       }
     }
@@ -231,7 +240,7 @@ async function capNhatNguoiDung(req, res) {
 
     if (vai_tro !== undefined) {
       const vaiTroSach = String(vai_tro).toUpperCase().trim();
-      if (!VAI_TRO_HOP_LE.includes(vaiTroSach)) {
+      if (!VAI_TRO_LUU_HOP_LE.includes(vaiTroSach)) {
         return res.status(400).json({ thanhCong: false, loi: 'Vai trò phải là ADMIN hoặc KTV' });
       }
       duLieuCapNhat.vai_tro = vaiTroSach;

@@ -98,9 +98,10 @@ async function guiQuaResendApi(emailNhan, tieuDe, noiDungHtml) {
  * @param {string} emailNhan - Địa chỉ email người nhận
  * @param {string} hoTen - Họ tên người nhận
  * @param {string} maOtp - Mã OTP 6 chữ số
+ * @param {'DAT_LAI_MAT_KHAU'|'XAC_THUC_ZALO'} [mucDich='DAT_LAI_MAT_KHAU'] - Mục đích gửi OTP
  * @returns {Promise<{ daGui: boolean, cheDoTest?: boolean, cheDoFallback?: boolean, nhaCungCap?: string, idTinNhan?: string, thongBao?: string }>}
  */
-async function guiEmailOtp(emailNhan, hoTen, maOtp) {
+async function guiEmailOtp(emailNhan, hoTen, maOtp, mucDich = 'DAT_LAI_MAT_KHAU') {
   // 1. Môi trường kiểm thử (Automated Tests) hoặc chưa cấu hình bất kỳ biến nào: Mock trả về ngay
   const coSmtp = Boolean(process.env.EMAIL_PASS && process.env.EMAIL_USER);
   const coBrevo = Boolean((process.env.BREVO_API_KEY || '').trim());
@@ -108,13 +109,19 @@ async function guiEmailOtp(emailNhan, hoTen, maOtp) {
 
   if (process.env.NODE_ENV === 'test' || (!coSmtp && !coBrevo && !coResend)) {
     if (process.env.NODE_ENV !== 'test') {
-      console.log(`📧 [MOCK EMAIL] Gửi OTP [${maOtp}] đến ${emailNhan} (Chưa cấu hình dịch vụ gửi email trong .env)`);
+      console.log(`📧 [MOCK EMAIL] Gửi OTP đến ${emailNhan} (Chưa cấu hình dịch vụ gửi email trong .env)`);
     }
     return { daGui: true, cheDoTest: true };
   }
 
   const tenNguoiNhan = hoTen ? hoTen.trim() : 'Quý Thầy/Cô & Cán bộ';
-  const tieuDe = `[Hệ thống Báo hỏng] Mã xác thực đặt lại mật khẩu: ${maOtp}`;
+  const laXacThucZalo = mucDich === 'XAC_THUC_ZALO';
+  const tieuDe = laXacThucZalo
+    ? `[Hệ thống Báo hỏng TVU] Mã OTP xác thực tài khoản Zalo Bot: ${maOtp}`
+    : `[Hệ thống Báo hỏng] Mã xác thực đặt lại mật khẩu: ${maOtp}`;
+  const moTaMucDich = laXacThucZalo
+    ? 'Hệ thống nhận được yêu cầu xác thực email Đại học Trà Vinh để liên kết tài khoản báo hỏng thiết bị qua Zalo Bot. Vui lòng nhập mã xác thực bên dưới vào cuộc trò chuyện Zalo:'
+    : 'Hệ thống nhận được yêu cầu đặt lại mật khẩu đăng nhập cho tài khoản liên kết với địa chỉ email này. Vui lòng sử dụng mã xác thực bên dưới để hoàn tất:';
 
   const noiDungHtml = `
     <!DOCTYPE html>
@@ -141,7 +148,7 @@ async function guiEmailOtp(emailNhan, hoTen, maOtp) {
         </div>
         <div class="email-body">
           <p>Xin chào <strong>${tenNguoiNhan}</strong>,</p>
-          <p>Hệ thống nhận được yêu cầu đặt lại mật khẩu đăng nhập cho tài khoản liên kết với địa chỉ email này. Vui lòng sử dụng mã xác thực bên dưới để hoàn tất:</p>
+          <p>${moTaMucDich}</p>
           
           <div class="otp-box">
             <div class="otp-code">${maOtp}</div>
@@ -165,7 +172,7 @@ async function guiEmailOtp(emailNhan, hoTen, maOtp) {
     try {
       const kqBrevo = await guiQuaBrevoApi(emailNhan, tenNguoiNhan, tieuDe, noiDungHtml);
       if (kqBrevo && kqBrevo.daGui) {
-        console.log(`✅ [BREVO API] Đã gửi mã OTP [${maOtp}] thành công đến: ${emailNhan} (Message ID: ${kqBrevo.idTinNhan})`);
+        console.log(`✅ [BREVO API] Đã gửi mã OTP thành công đến: ${emailNhan} (Message ID: ${kqBrevo.idTinNhan})`);
         return kqBrevo;
       }
     } catch (loiBrevo) {
@@ -178,7 +185,7 @@ async function guiEmailOtp(emailNhan, hoTen, maOtp) {
     try {
       const kqResend = await guiQuaResendApi(emailNhan, tieuDe, noiDungHtml);
       if (kqResend && kqResend.daGui) {
-        console.log(`✅ [RESEND API] Đã gửi mã OTP [${maOtp}] thành công đến: ${emailNhan} (ID: ${kqResend.idTinNhan})`);
+        console.log(`✅ [RESEND API] Đã gửi mã OTP thành công đến: ${emailNhan} (ID: ${kqResend.idTinNhan})`);
         return kqResend;
       }
     } catch (loiResend) {
@@ -201,7 +208,7 @@ async function guiEmailOtp(emailNhan, hoTen, maOtp) {
       html: noiDungHtml
     });
 
-    console.log(`✅ [GMAIL SMTP THẬT] Đã gửi mã OTP [${maOtp}] thành công đến: ${emailNhan} (Message ID: ${info.messageId})`);
+    console.log(`✅ [GMAIL SMTP THẬT] Đã gửi mã OTP thành công đến: ${emailNhan} (Message ID: ${info.messageId})`);
     return { daGui: true, idTinNhan: info.messageId, nhaCungCap: 'GMAIL_SMTP' };
   } catch (loiGuiMail) {
     console.error('❌ [GMAIL SMTP LỖI]:', loiGuiMail.message);

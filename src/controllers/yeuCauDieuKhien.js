@@ -268,7 +268,8 @@ async function layChiTietYeuCau(req, res) {
 
 async function capNhatTrangThaiYeuCau(req, res) {
   try {
-    const { trang_thai_moi, ghi_chu_ket_qua } = req.body;
+    const { trang_thai_moi, ghi_chu_ket_qua } = req.body || {};
+    const ghiChuSach = String(ghi_chu_ket_qua || '').trim();
     const nguoiThaoTac = req.nguoiDung;
 
     if (!trang_thai_moi) {
@@ -303,7 +304,7 @@ async function capNhatTrangThaiYeuCau(req, res) {
       }
     }
 
-    if ((trang_thai_moi === 'HOAN_THANH' || trang_thai_moi === 'HUY') && !ghi_chu_ket_qua) {
+    if ((trang_thai_moi === 'HOAN_THANH' || trang_thai_moi === 'HUY') && !ghiChuSach) {
       return res.status(400).json({
         thanhCong: false,
         loi: 'Vui lòng nhập ghi chú kết quả xử lý trước khi hoàn thành hoặc hủy yêu cầu'
@@ -311,7 +312,7 @@ async function capNhatTrangThaiYeuCau(req, res) {
     }
 
     const duLieuCapNhat = { trang_thai: trang_thai_moi };
-    if (ghi_chu_ket_qua) duLieuCapNhat.ghi_chu_ket_qua = String(ghi_chu_ket_qua).trim();
+    if (ghiChuSach) duLieuCapNhat.ghi_chu_ket_qua = ghiChuSach;
 
     if (trang_thai_moi === 'DANG_XU_LY') {
       duLieuCapNhat.thoi_gian_tiep_nhan = new Date();
@@ -339,7 +340,7 @@ async function capNhatTrangThaiYeuCau(req, res) {
           ma_yeu_cau_bao_hong: yeuCauHienTai.ma_yeu_cau_bao_hong,
           trang_thai: trang_thai_moi,
           nguoi_thuc_hien: nguoiThaoTac.ho_ten || 'Kỹ thuật viên',
-          ghi_chu: ghi_chu_ket_qua || `Chuyển trạng thái sang ${dinhDangTrangThai(trang_thai_moi)}`
+          ghi_chu: ghiChuSach || `Chuyển trạng thái sang ${dinhDangTrangThai(trang_thai_moi)}`
         }
       });
 
@@ -360,7 +361,7 @@ async function capNhatTrangThaiYeuCau(req, res) {
         tenNguoiPhuTrach = tenNguoiPhuTrach.replace(/\s*\([^)]*\)/g, '').trim();
       }
 
-      const ghiChuZalo = ghi_chu_ket_qua ? `\n• Ghi chú: ${ghi_chu_ket_qua}` : '';
+      const ghiChuZalo = ghiChuSach ? `\n• Ghi chú: ${ghiChuSach}` : '';
 
       guiTinNhanZalo(
         yeuCauHienTai.ma_nguoi_bao_zalo,
@@ -393,7 +394,7 @@ async function capNhatTrangThaiYeuCau(req, res) {
 
 async function phanCongYeuCau(req, res) {
   try {
-    const { ma_ky_thuat_vien } = req.body;
+    const { ma_ky_thuat_vien } = req.body || {};
 
     if (!ma_ky_thuat_vien || !/^\d{1,9}$/.test(String(ma_ky_thuat_vien))) {
       return res.status(400).json({ thanhCong: false, loi: 'Vui lòng chọn kỹ thuật viên được phân công' });
@@ -560,7 +561,7 @@ async function phanCongYeuCau(req, res) {
 
 async function chuanHoaYeuCau(req, res) {
   try {
-    const { ma_phong, ma_danh_muc, muc_do_uu_tien } = req.body;
+    const { ma_phong, ma_danh_muc, muc_do_uu_tien } = req.body || {};
     const whereClause = taoDieuKienTimKiemYeuCau(req.params.id || req.query.ma_yeu_cau);
 
     // 1. Kiểm tra đầu vào (trước khi chạm CSDL)

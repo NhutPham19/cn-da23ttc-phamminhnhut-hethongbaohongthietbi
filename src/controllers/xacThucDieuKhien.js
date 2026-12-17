@@ -86,17 +86,16 @@ async function dangNhap(req, res) {
   try {
     const { tai_khoan, mat_khau } = req.body || {};
     const taiKhoanSach = String(tai_khoan ?? '').trim();
-    const ipNguoiDung = req.ip || req.socket?.remoteAddress || 'khong-ro';
-    const khoaKhoa = `${ipNguoiDung}_${taiKhoanSach.slice(0, DO_DAI_TAI_KHOAN_TOI_DA)}`;
+    const khoaKhoa = taiKhoanSach.toLowerCase().slice(0, DO_DAI_TAI_KHOAN_TOI_DA);
 
     // Kiểm tra đang bị khóa
     donDepNeuCan();
-    const msConKhoa = thoiGianKhoaConLaiMs(danhSachDangNhapLoi.get(khoaKhoa));
+    const msConKhoa = khoaKhoa ? thoiGianKhoaConLaiMs(danhSachDangNhapLoi.get(khoaKhoa)) : 0;
     if (msConKhoa > 0) {
       const phutConLai = Math.ceil(msConKhoa / 60000);
       return res.status(429).json({
         thanhCong: false,
-        loi: `Bạn đã đăng nhập sai quá ${SO_LAN_DANG_NHAP_SAI_TOI_DA} lần liên tiếp. Vui lòng thử lại sau ${phutConLai} phút để bảo đảm an toàn.`
+        loi: `Tài khoản tạm thời bị khóa ${phutConLai} phút do nhập sai quá ${SO_LAN_DANG_NHAP_SAI_TOI_DA} lần liên tiếp.`
       });
     }
 
@@ -109,6 +108,14 @@ async function dangNhap(req, res) {
 
     if (taiKhoanSach.length > DO_DAI_TAI_KHOAN_TOI_DA) {
       ghiNhanLoiDangNhap(khoaKhoa);
+      const msKhoaMoi = thoiGianKhoaConLaiMs(danhSachDangNhapLoi.get(khoaKhoa));
+      if (msKhoaMoi > 0) {
+        const phutConLai = Math.ceil(msKhoaMoi / 60000);
+        return res.status(429).json({
+          thanhCong: false,
+          loi: `Tài khoản tạm thời bị khóa ${phutConLai} phút do nhập sai quá ${SO_LAN_DANG_NHAP_SAI_TOI_DA} lần liên tiếp.`
+        });
+      }
       return res.status(401).json({ thanhCong: false, loi: THONG_BAO_LOI_DANG_NHAP });
     }
 
@@ -122,7 +129,20 @@ async function dangNhap(req, res) {
 
     if (!nguoiDung || !matKhauDung) {
       ghiNhanLoiDangNhap(khoaKhoa);
-      return res.status(401).json({ thanhCong: false, loi: THONG_BAO_LOI_DANG_NHAP });
+      const lichSuLoi = danhSachDangNhapLoi.get(khoaKhoa);
+      const msKhoaMoi = thoiGianKhoaConLaiMs(lichSuLoi);
+      if (msKhoaMoi > 0) {
+        const phutConLai = Math.ceil(msKhoaMoi / 60000);
+        return res.status(429).json({
+          thanhCong: false,
+          loi: `Tài khoản tạm thời bị khóa ${phutConLai} phút do nhập sai quá ${SO_LAN_DANG_NHAP_SAI_TOI_DA} lần liên tiếp.`
+        });
+      }
+      const conLai = Math.max(SO_LAN_DANG_NHAP_SAI_TOI_DA - (lichSuLoi?.soLanLoi || 0), 0);
+      return res.status(401).json({
+        thanhCong: false,
+        loi: `${THONG_BAO_LOI_DANG_NHAP} (còn ${conLai} lần thử trước khi tạm khóa).`
+      });
     }
 
     if (!nguoiDung.trang_thai_hoat_dong) {
@@ -160,11 +180,7 @@ async function dangNhap(req, res) {
     res.cookie('token', token, { ...TUY_CHON_COOKIE, maxAge: THOI_HAN_TOKEN_GIAY * 1000 });
 
     // Kiểm tra cờ bắt buộc đổi mật khẩu lần đầu
-    const [banGhiDoiMk] = await prisma.$queryRawUnsafe(
-      'SELECT "doi_mat_khau_lan_dau" FROM "public"."nguoi_dung" WHERE "ma_nguoi_dung" = $1',
-      nguoiDung.ma_nguoi_dung
-    ).catch(() => [{ doi_mat_khau_lan_dau: false }]);
-    const doiMatKhauLanDau = Boolean(banGhiDoiMk?.doi_mat_khau_lan_dau);
+    const doiMatKhauLanDau = Boolean(nguoiDung.doi_mat_khau_lan_dau);
 
     // KHÔNG trả token trong JSON: token chỉ nằm trong cookie HttpOnly
     return res.status(200).json({
@@ -207,6 +223,7 @@ async function layThongTinCaNhan(req, res) {
         vai_tro: true,
         chat_id_zalo: true,
         trang_thai_hoat_dong: true,
+        doi_mat_khau_lan_dau: true,
         thoi_gian_tao: true
       }
     });
@@ -222,11 +239,7 @@ async function layThongTinCaNhan(req, res) {
       return res.status(401).json({ thanhCong: false, loi: 'Tài khoản đã ngừng hoạt động' });
     }
 
-    const [banGhiDoiMk] = await prisma.$queryRawUnsafe(
-      'SELECT "doi_mat_khau_lan_dau" FROM "public"."nguoi_dung" WHERE "ma_nguoi_dung" = $1',
-      maNguoiDung
-    ).catch(() => [{ doi_mat_khau_lan_dau: false }]);
-    thongTin.doi_mat_khau_lan_dau = Boolean(banGhiDoiMk?.doi_mat_khau_lan_dau);
+    thongTin.doi_mat_khau_lan_dau = Boolean(nguoiDung.doi_mat_khau_lan_dau);
 
     return res.status(200).json({ thanhCong: true, duLieu: thongTin });
   } catch (loi) {
@@ -293,14 +306,11 @@ async function doiMatKhau(req, res) {
     const matKhauMoiHash = await bcrypt.hash(mkMoiStr, SO_VONG_BAM);
     await prisma.nguoi_dung.update({
       where: { ma_nguoi_dung: maNguoiDung },
-      data: { mat_khau_hash: matKhauMoiHash }
+      data: {
+        mat_khau_hash: matKhauMoiHash,
+        doi_mat_khau_lan_dau: false
+      }
     });
-
-    // Cập nhật tắt cờ bắt buộc đổi mật khẩu lần đầu
-    await prisma.$executeRawUnsafe(
-      'UPDATE "public"."nguoi_dung" SET "doi_mat_khau_lan_dau" = false WHERE "ma_nguoi_dung" = $1',
-      maNguoiDung
-    ).catch(() => {});
 
     return res.status(200).json({
       thanhCong: true,
@@ -374,8 +384,8 @@ async function quenMatKhau(req, res) {
       cheDoFallback: Boolean(ketQuaGuiMail?.cheDoFallback)
     };
 
-    // Nếu cấu hình ALLOW_OTP_DEV_DISPLAY=true hoặc chạy chế độ fallback trên Render (khi chưa cấu hình Brevo)
-    if (process.env.ALLOW_OTP_DEV_DISPLAY === 'true' || (ketQuaGuiMail?.cheDoFallback && process.env.ALLOW_OTP_DEV_DISPLAY !== 'false')) {
+    // Chỉ trả mã OTP thử nghiệm trong môi trường phát triển/kiểm thử
+    if (process.env.NODE_ENV !== 'production' && process.env.ALLOW_OTP_DEV_DISPLAY === 'true') {
       ketQuaPhanHoi.maOtpThuNghiem = maOtp;
     }
 
@@ -515,19 +525,15 @@ async function datLaiMatKhau(req, res) {
     await prisma.nguoi_dung.update({
       where: { ma_nguoi_dung: nguoiDung.ma_nguoi_dung },
       data: {
-        mat_khau_hash: matKhauHashMoi
+        mat_khau_hash: matKhauHashMoi,
+        doi_mat_khau_lan_dau: false
       }
     });
 
-    // Cập nhật tắt cờ bắt buộc đổi mật khẩu lần đầu (để không bị bắt đổi lại lần nữa)
-    await prisma.$executeRawUnsafe(
-      'UPDATE "public"."nguoi_dung" SET "doi_mat_khau_lan_dau" = false WHERE "ma_nguoi_dung" = $1',
-      nguoiDung.ma_nguoi_dung
-    ).catch(() => {});
-
     return res.status(200).json({
       thanhCong: true,
-      thongBao: 'Đặt lại mật khẩu mới thành công! Vui lòng đăng nhập lại.'
+      thongBao: 'Đặt lại mật khẩu mới thành công! Vui lòng đăng nhập lại.',
+      tai_khoan: nguoiDung.tai_khoan
     });
   } catch (loi) {
     console.error('❌ Lỗi đặt lại mật khẩu bằng OTP:', loi);
