@@ -11,6 +11,7 @@ const {
   chuanHoaLenhZalo,
   taoMenuChonThietBiZalo,
   nhanDienDanhMucThietBi,
+  sapXepDanhMucThietBi,
   chuanHoaTenPhong,
   tuDongGanMucDoUuTien,
   phanLoaiVaiTroQuaEmail,
@@ -768,9 +769,10 @@ async function tiepNhanWebhookZalo(req, res) {
         await khoiTaoPhienMoi(chatId);
         let danhSachDanhMucMenu = [];
         try {
-          danhSachDanhMucMenu = await prisma.danh_muc_thiet_bi.findMany({
+          const dmTho = await prisma.danh_muc_thiet_bi.findMany({
             orderBy: { ma_danh_muc: 'asc' }
           });
+          danhSachDanhMucMenu = sapXepDanhMucThietBi(dmTho);
         } catch (e) {
           console.warn('⚠️ Lỗi tải menu danh mục từ DB:', e.message);
         }
@@ -970,9 +972,10 @@ async function tiepNhanWebhookZalo(req, res) {
       await capNhatPhien(chatId, 1, {});
       let danhSachDanhMucMenu = [];
       try {
-        danhSachDanhMucMenu = await prisma.danh_muc_thiet_bi.findMany({
+        const dmTho = await prisma.danh_muc_thiet_bi.findMany({
           orderBy: { ma_danh_muc: 'asc' }
         });
+        danhSachDanhMucMenu = sapXepDanhMucThietBi(dmTho);
       } catch (e) {
         console.warn('⚠️ Lỗi tải menu danh mục từ DB:', e.message);
       }
@@ -987,11 +990,25 @@ async function tiepNhanWebhookZalo(req, res) {
       }
       let danhSachDanhMuc = [];
       try {
-        danhSachDanhMuc = await prisma.danh_muc_thiet_bi.findMany({
+        const dmTho = await prisma.danh_muc_thiet_bi.findMany({
           orderBy: { ma_danh_muc: 'asc' }
         });
+        danhSachDanhMuc = sapXepDanhMucThietBi(dmTho);
       } catch (e) {
         console.warn('⚠️ Lỗi lấy danh mục thiết bị từ DB:', e.message);
+      }
+
+      // Nếu người dùng chỉ nhập số thuần túy mà ngoài khoảng 1..N -> yêu cầu nhập lại đúng
+      const tongSoMuc = danhSachDanhMuc.length > 0 ? danhSachDanhMuc.length : 7;
+      if (/^-?\d+$/.test(vanBan)) {
+        const soChon = parseInt(vanBan, 10);
+        if (soChon < 1 || soChon > tongSoMuc) {
+          await guiTinNhanZalo(
+            chatId,
+            `❌ Số [${vanBan}] không nằm trong danh sách. Vui lòng chọn số từ 1 đến ${tongSoMuc} hoặc gõ trực tiếp tên thiết bị đang hỏng:`
+          );
+          return;
+        }
       }
 
       const nhanDien = nhanDienDanhMucThietBi(vanBan, danhSachDanhMuc);

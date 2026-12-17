@@ -1,7 +1,7 @@
 // src/controllers/yeuCauDieuKhien.js - Quản lý nghiệp vụ yêu cầu báo hỏng (REST API)
 const prisma = require('../config/coSoDuLieu');
 const { guiTinNhanZalo } = require('../services/zaloDichVu');
-const { dinhDangTrangThai, kiemTraChuyenTrangThai } = require('../utils/tienIch');
+const { dinhDangTrangThai, kiemTraChuyenTrangThai, sapXepDanhMucThietBi } = require('../utils/tienIch');
 const { taoBaoCaoPdfBuffer } = require('../services/baoCaoPdfDichVu');
 
 const TRANG_THAI_HOP_LE = ['CHO_XU_LY', 'DANG_XU_LY', 'HOAN_THANH', 'HUY'];
@@ -697,7 +697,7 @@ async function layDanhMuc(req, res) {
 
     return res.status(200).json({
       thanhCong: true,
-      duLieu: { danhMucThietBi, danhSachPhong, danhSachKtv }
+      duLieu: { danhMucThietBi: sapXepDanhMucThietBi(danhMucThietBi), danhSachPhong, danhSachKtv }
     });
   } catch (loi) {
     console.error('❌ Lỗi lấy danh mục:', loi);

@@ -10,7 +10,8 @@ const {
 } = require('../src/controllers/danhMucDieuKhien');
 const {
   taoMenuChonThietBiZalo,
-  nhanDienDanhMucThietBi
+  nhanDienDanhMucThietBi,
+  sapXepDanhMucThietBi
 } = require('../src/utils/tienIch');
 
 function taoResGia() {
@@ -157,4 +158,24 @@ test('danhMucDieuKhien: DELETE /api/danh-muc-thiet-bi/:id xóa thành công khi 
     prisma.danh_muc_thiet_bi.findUnique = gocFindUnique;
     prisma.danh_muc_thiet_bi.delete = gocDelete;
   }
+});
+
+test('sapXepDanhMucThietBi: Luôn đưa Cơ sở vật chất khác xuống cuối danh sách', () => {
+  const ketQua = sapXepDanhMucThietBi(DANH_MUC_7_MAU);
+  assert.equal(ketQua.length, 7);
+  assert.equal(ketQua[ketQua.length - 1].ma_danh_muc, 8);
+  assert.equal(ketQua[ketQua.length - 1].ten_loai, 'Cơ sở vật chất khác');
+});
+
+test('nhanDienDanhMucThietBi: Phân biệt chính xác "bảng đen" (CSVC khác) và "bóng đèn" (Điện/Đèn/Quạt), nhận Tivi/Máy in và từ khóa mo_ta', () => {
+  assert.equal(nhanDienDanhMucThietBi('bảng đen bị nứt', DANH_MUC_7_MAU).ma_danh_muc, 8);
+  assert.equal(nhanDienDanhMucThietBi('bóng đèn nhấp nháy', DANH_MUC_7_MAU).ma_danh_muc, 9);
+  assert.equal(nhanDienDanhMucThietBi('tivi không lên hình', DANH_MUC_7_MAU).ma_danh_muc, 1);
+  assert.equal(nhanDienDanhMucThietBi('máy in kẹt giấy', DANH_MUC_7_MAU).ma_danh_muc, 3);
+
+  const danhMucCoMoTa = [
+    ...DANH_MUC_7_MAU.slice(0, 6),
+    { ma_danh_muc: 9, ten_loai: 'Hệ thống Điện, Đèn & Quạt', bieu_tuong: 'electric', mo_ta: 'Quạt hơi nước, ổn áp Lioa' }
+  ];
+  assert.equal(nhanDienDanhMucThietBi('hỏng ổn áp Lioa', danhMucCoMoTa).ma_danh_muc, 9);
 });

@@ -67,13 +67,41 @@ async function khoiTaoDuLieuMau() {
 
   // 3. Khởi tạo Danh mục thiết bị (7 danh mục chuẩn TVU)
   const danhMucMau = [
-    { ten_loai: 'Máy chiếu & Màn chiếu', bieu_tuong: 'projector', mo_ta: 'Máy chiếu, màn chiếu, remote và cáp kết nối HDMI/VGA' },
-    { ten_loai: 'Điều hòa & Máy lạnh', bieu_tuong: 'air-conditioner', mo_ta: 'Máy lạnh, điều hòa nhiệt độ, remote điều hòa phòng học và hội trường' },
-    { ten_loai: 'Máy tính & Ngoại vi', bieu_tuong: 'desktop', mo_ta: 'Máy tính để bàn (PC), màn hình, bàn phím, chuột phòng máy và bàn giảng viên' },
-    { ten_loai: 'Hệ thống Âm thanh', bieu_tuong: 'speaker', mo_ta: 'Loa, micro có dây/không dây, amply và bộ trộn âm thanh' },
-    { ten_loai: 'Thiết bị Mạng & Internet', bieu_tuong: 'wifi', mo_ta: 'Bộ phát Wifi (Access Point), Switch, ổ cắm và dây mạng LAN' },
-    { ten_loai: 'Hệ thống Điện, Đèn & Quạt', bieu_tuong: 'electric', mo_ta: 'Bóng đèn chiếu sáng, quạt trần, quạt treo, ổ cắm, công tắc, aptomat' },
-    { ten_loai: 'Cơ sở vật chất khác', bieu_tuong: 'other', mo_ta: 'Bàn ghế, bảng viết, cửa, khóa và các thiết bị phát sinh khác' }
+    {
+      ten_loai: 'Máy chiếu, Màn chiếu & Tivi',
+      bieu_tuong: 'projector',
+      mo_ta: 'Máy chiếu, màn chiếu, Tivi, màn hình LED, bảng tương tác, remote, bộ chia tín hiệu và cáp kết nối HDMI/VGA/Type-C'
+    },
+    {
+      ten_loai: 'Điều hòa & Máy lạnh',
+      bieu_tuong: 'air-conditioner',
+      mo_ta: 'Máy lạnh, điều hòa nhiệt độ, dàn lạnh, dàn nóng, ống thoát nước và remote điều hòa phòng học/hội trường'
+    },
+    {
+      ten_loai: 'Máy tính & Ngoại vi',
+      bieu_tuong: 'desktop',
+      mo_ta: 'Máy tính để bàn (PC), màn hình, bàn phím, chuột, máy in, máy scan, webcam, tai nghe và bộ lưu điện (UPS)'
+    },
+    {
+      ten_loai: 'Hệ thống Âm thanh',
+      bieu_tuong: 'speaker',
+      mo_ta: 'Loa, micro có dây/không dây, đầu thu mic, chân micro, amply, cục đẩy, vang số, mixer và dây loa/jack 3.5'
+    },
+    {
+      ten_loai: 'Thiết bị Mạng & Internet',
+      bieu_tuong: 'wifi',
+      mo_ta: 'Bộ phát Wifi (Access Point), Switch, Router, Modem, tủ mạng, cổng mạng LAN và dây cáp mạng RJ45'
+    },
+    {
+      ten_loai: 'Hệ thống Điện, Đèn & Quạt',
+      bieu_tuong: 'electric',
+      mo_ta: 'Bóng đèn chiếu sáng, đèn bảng, quạt trần, quạt treo, quạt hút, ổ cắm điện, công tắc, hộp số quạt, tủ điện và aptomat'
+    },
+    {
+      ten_loai: 'Cơ sở vật chất khác',
+      bieu_tuong: 'other',
+      mo_ta: 'Bàn ghế, bục giảng, bảng viết/bảng đen/bảng trắng, cửa, khóa, rèm cửa, tủ đồ, camera, trần nhà, vòi nước và thiết bị phát sinh khác'
+    }
   ];
 
   for (const dm of danhMucMau) {

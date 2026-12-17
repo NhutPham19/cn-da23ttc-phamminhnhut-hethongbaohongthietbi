@@ -129,28 +129,31 @@ function chuanHoaLenhZalo(vanBan) {
 // =========================================================================
 
 const TEN_DANH_MUC_CHUAN = {
-  1: 'Máy chiếu & Màn chiếu',
+  1: 'Máy chiếu, Màn chiếu & Tivi',
   2: 'Điều hòa & Máy lạnh',
   3: 'Máy tính & Ngoại vi',
   4: 'Hệ thống Âm thanh',
   5: 'Thiết bị Mạng & Internet',
-  6: 'Cơ sở vật chất khác',
-  7: 'Hệ thống Điện, Đèn & Quạt'
+  6: 'Hệ thống Điện, Đèn & Quạt',
+  7: 'Cơ sở vật chất khác'
 };
 
 const TU_DIEN_DANH_MUC = [
   {
-    nhom: 1, // Máy chiếu & Màn chiếu
+    nhom: 1, // Máy chiếu, Màn chiếu & Tivi
     tuKhoa: [
       'man hinh chieu', 'may chieu', 'man chieu', 'chieu', 'projector',
-      'bong chieu', 'remote chieu', 'day hdmi', 'day vga', 'cap chieu', 'may chiu'
+      'bong chieu', 'remote chieu', 'day hdmi', 'day vga', 'cap chieu', 'may chiu',
+      'tivi', 'tv', 'man hinh led', 'bang tuong tac', 'bo chia tin hieu',
+      'cap type-c', 'gia treo may chieu', 'but trinh chieu'
     ]
   },
   {
     nhom: 2, // Điều hòa & Máy lạnh
     tuKhoa: [
       'remote dieu hoa', 'remote lanh', 'chay nuoc may lanh', 'dieu hoa nhiet do',
-      'dieu hoa', 'may lanh', 'lanh', 'ac', 'aircon', 'cuc lanh', 'cuc nong'
+      'dieu hoa', 'may lanh', 'lanh', 'ac', 'aircon', 'cuc lanh', 'cuc nong',
+      'may dieu hoa', 'dieu khien may lanh', 'dan lanh', 'dan nong', 'ong thoat nuoc'
     ]
   },
   {
@@ -158,37 +161,65 @@ const TU_DIEN_DANH_MUC = [
     tuKhoa: [
       'may vi tinh', 'may tinh ban', 'may tram', 'may tinh', 'thung may',
       'ban phim', 'keyboard', 'chuot', 'mouse', 'pc', 'man hinh', 'lcd',
-      'monitor', 'cpu', 'case'
+      'monitor', 'cpu', 'case',
+      'may in', 'printer', 'may scan', 'webcam', 'tai nghe', 'ups', 'bo luu dien', 'o cung', 'ram'
     ]
   },
   {
     nhom: 4, // Hệ thống Âm thanh
     tuKhoa: [
       'mic khong day', 'khong keu', 'hu mic', 'am thanh', 'micro', 'mic',
-      'loa', 'amply', 'ampli', 'mixer'
+      'loa', 'amply', 'ampli', 'mixer',
+      'dau thu mic', 'chan micro', 'day loa', 'jack 3.5', 'cuc day', 'vang so', 'pin mic', 'bo sac mic'
     ]
   },
   {
     nhom: 5, // Thiết bị Mạng & Internet
     tuKhoa: [
       'day mang', 'cap mang', 'mat mang', 'rot mang', 'mang', 'wifi',
-      'internet', 'switch', 'router', 'modem', 'rj45', 'access point'
+      'internet', 'switch', 'router', 'modem', 'rj45', 'access point',
+      'wi-fi', 'lan', 'cong mang', 'hat mang', 'tu mang', 'bo phat wifi'
     ]
   },
   {
     nhom: 7, // Hệ thống Điện, Đèn & Quạt
     tuKhoa: [
       'bong den', 'den tuyp', 'den led', 'quat tran', 'quat treo', 'o cam',
-      'cong tac', 'cau dao', 'aptomat', 'mat dien', 'chap dien', 'dien', 'den', 'quat', 'cb'
+      'cong tac', 'cau dao', 'aptomat', 'mat dien', 'chap dien', 'dien', 'den', 'quat', 'cb',
+      'quat hut', 'quat thong gio', 'o dien', 'day dien', 'tu dien', 'hop so quat', 'dieu khien quat', 'den bang'
     ]
   },
   {
     nhom: 6, // Cơ sở vật chất khác
     tuKhoa: [
-      'khoa cua', 'ban ghe', 'cua', 'bang', 'rem', 'khac'
+      'khoa cua', 'ban ghe', 'cua', 'bang', 'rem', 'khac',
+      'ban giang vien', 'buc giang', 'ghe', 'bang trang', 'bang den',
+      'cua so', 'cua kinh', 'tay nam cua', 'ban le', 'rem cua', 'tu do',
+      'camera', 'tran nha', 'voi nuoc', 'bon rua'
     ]
   }
 ];
+
+const TU_KHOA_BO_QUA_MO_TA = new Set([
+  'va', 'cac', 'thiet bi', 'cac thiet bi phat sinh khac', 'thiet bi phat sinh khac',
+  'phong hoc', 'hoi truong', 'ban giang vien', 'phong may'
+]);
+
+/**
+ * Sắp xếp danh mục thiết bị: đưa nhóm "Cơ sở vật chất khác" xuống cuối cùng
+ * @param {Array} danhSach
+ * @returns {Array}
+ */
+function sapXepDanhMucThietBi(danhSach = []) {
+  if (!Array.isArray(danhSach)) return [];
+  const laNhomKhac = (dm) => dm?.bieu_tuong === 'other' || boDau(dm?.ten_loai || '').includes('khac');
+  return [...danhSach].sort((a, b) => {
+    const khacA = laNhomKhac(a) ? 1 : 0;
+    const khacB = laNhomKhac(b) ? 1 : 0;
+    if (khacA !== khacB) return khacA - khacB;
+    return (a.ma_danh_muc || 0) - (b.ma_danh_muc || 0);
+  });
+}
 
 /**
  * Tìm ma_danh_muc trong CSDL tương ứng với nhóm chuẩn (1..7)
@@ -313,28 +344,68 @@ function nhanDienDanhMucThietBi(vanBanNhap, danhSachDanhMucDB = []) {
     }
   }
 
-  // TH2b: Nhập chữ tự do -> quét qua bộ từ điển mở rộng (không phân biệt hoa/thường/dấu)
-  for (const item of TU_DIEN_DANH_MUC) {
-    for (const tk of item.tuKhoa) {
-      if (tk.length <= 3) {
-        const regex = new RegExp('(?:^|\\s|[-.,/])' + tk + '(?:$|\\s|[-.,/])', 'i');
-        if (regex.test(khongDau)) {
-          return {
-            ma_danh_muc: layMaDanhMucTheoNhom(item.nhom, danhSachDanhMucDB),
-            ten_thiet_bi: str,
-            nhom: item.nhom
-          };
+  // TH2a-bis: Khớp theo từ khóa trong cột mo_ta của DB (trừ nhóm "khác")
+  let ketQuaMoTaTotNhat = null;
+  if (Array.isArray(danhSachDanhMucDB) && danhSachDanhMucDB.length > 0) {
+    for (const dm of danhSachDanhMucDB) {
+      if (dm.bieu_tuong === 'other' || boDau(dm.ten_loai).includes('khac')) continue;
+      if (!dm.mo_ta) continue;
+      const cacCum = String(dm.mo_ta).split(/[,;/•()\n]+/);
+      for (const cumGoc of cacCum) {
+        const cum = boDau(cumGoc).replace(/^va\s+/, '').trim();
+        if (cum.length < 3 || TU_KHOA_BO_QUA_MO_TA.has(cum)) continue;
+        let khop = false;
+        if (cum.length <= 3) {
+          const regex = new RegExp('(?:^|\\s|[-.,/])' + cum.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:$|\\s|[-.,/])', 'i');
+          khop = regex.test(khongDau);
+        } else {
+          khop = khongDau.includes(cum);
         }
-      } else {
-        if (khongDau.includes(tk)) {
-          return {
-            ma_danh_muc: layMaDanhMucTheoNhom(item.nhom, danhSachDanhMucDB),
+        if (khop && (!ketQuaMoTaTotNhat || cum.length > ketQuaMoTaTotNhat.doDai)) {
+          ketQuaMoTaTotNhat = {
+            ma_danh_muc: dm.ma_danh_muc,
             ten_thiet_bi: str,
-            nhom: item.nhom
+            nhom: danhSachDanhMucDB.indexOf(dm) + 1,
+            doDai: cum.length
           };
         }
       }
     }
+  }
+
+  // TH2b: Nhập chữ tự do -> quét qua bộ từ điển mở rộng, ưu tiên cụm từ khóa dài khớp chính xác nhất
+  let ketQuaTuDienTotNhat = null;
+  for (const item of TU_DIEN_DANH_MUC) {
+    for (const tk of item.tuKhoa) {
+      let khop = false;
+      if (tk.length <= 3) {
+        const regex = new RegExp('(?:^|\\s|[-.,/])' + tk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:$|\\s|[-.,/])', 'i');
+        khop = regex.test(khongDau);
+      } else {
+        khop = khongDau.includes(tk);
+      }
+      if (khop && (!ketQuaTuDienTotNhat || tk.length > ketQuaTuDienTotNhat.doDai)) {
+        ketQuaTuDienTotNhat = {
+          nhom: item.nhom,
+          doDai: tk.length
+        };
+      }
+    }
+  }
+
+  if (ketQuaMoTaTotNhat && (!ketQuaTuDienTotNhat || ketQuaMoTaTotNhat.doDai >= ketQuaTuDienTotNhat.doDai)) {
+    return {
+      ma_danh_muc: ketQuaMoTaTotNhat.ma_danh_muc,
+      ten_thiet_bi: ketQuaMoTaTotNhat.ten_thiet_bi,
+      nhom: ketQuaMoTaTotNhat.nhom
+    };
+  }
+  if (ketQuaTuDienTotNhat) {
+    return {
+      ma_danh_muc: layMaDanhMucTheoNhom(ketQuaTuDienTotNhat.nhom, danhSachDanhMucDB),
+      ten_thiet_bi: str,
+      nhom: ketQuaTuDienTotNhat.nhom
+    };
   }
 
   // Không khớp bất kỳ từ khóa nào -> xếp vào nhóm Cơ sở vật chất khác
@@ -530,6 +601,7 @@ module.exports = {
   TU_DIEN_DANH_MUC,
   taoMenuChonThietBiZalo,
   nhanDienDanhMucThietBi,
+  sapXepDanhMucThietBi,
   chuanHoaTenPhong,
   tuDongGanMucDoUuTien,
   phanLoaiVaiTroQuaEmail,

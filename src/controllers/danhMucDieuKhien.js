@@ -1,6 +1,6 @@
 // src/controllers/danhMucDieuKhien.js - Bộ điều khiển RESTful API Quản lý Danh mục thiết bị
 const prisma = require('../config/coSoDuLieu');
-const { boDau, lamSachDuLieu } = require('../utils/tienIch');
+const { boDau, lamSachDuLieu, sapXepDanhMucThietBi } = require('../utils/tienIch');
 
 const REGEX_BIEU_TUONG = /^[a-z0-9-]+$/;
 
@@ -19,7 +19,7 @@ async function layDanhSachDanhMucThietBi(req, res) {
       orderBy: { ma_danh_muc: 'asc' }
     });
 
-    const ketQua = tatCa
+    const ketQua = sapXepDanhMucThietBi(tatCa)
       .map((dm) => ({
         ma_danh_muc: dm.ma_danh_muc,
         ten_loai: dm.ten_loai,

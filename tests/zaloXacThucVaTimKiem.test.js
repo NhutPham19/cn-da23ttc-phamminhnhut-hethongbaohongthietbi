@@ -1423,3 +1423,65 @@ test('zaloDieuKhien: Chống spam gửi lại OTP trong 60 giây và reset phiê
     otpDichVu._khoLuuTruOtp.clear();
   }
 });
+
+test('zaloDieuKhien: Bước 1/4 chặn số ngoài 1..7 và cho phép nhập tay tên thiết bị tự do', async () => {
+  const tinNhanDaGui = [];
+  let buocCapNhat = null;
+  const banGocGuiTin = zaloDichVu.guiTinNhanZalo;
+  const banGocFindFirst = prisma.nguoi_dung.findFirst;
+  const banGocFindUniquePhien = prisma.phien_hoi_thoai_zalo.findUnique;
+  const banGocUpdatePhien = prisma.phien_hoi_thoai_zalo.update;
+  const banGocFindManyDm = prisma.danh_muc_thiet_bi.findMany;
+
+  zaloDichVu.guiTinNhanZalo = async (chatId, text) => {
+    tinNhanDaGui.push({ chatId, text });
+  };
+  prisma.nguoi_dung.findFirst = async () => ({
+    ma_nguoi_dung: 60,
+    vai_tro: 'SINH_VIEN',
+    trang_thai_hoat_dong: true,
+    chat_id_zalo: 'chat-buoc1-test'
+  });
+  prisma.phien_hoi_thoai_zalo.findUnique = async () => ({
+    ma_nguoi_bao_zalo: 'chat-buoc1-test',
+    buoc_hien_tai: 1,
+    du_lieu_tam: {},
+    thoi_gian_cap_nhat: new Date()
+  });
+  prisma.phien_hoi_thoai_zalo.update = async ({ data }) => {
+    buocCapNhat = data.buoc_hien_tai;
+    return {};
+  };
+  prisma.danh_muc_thiet_bi.findMany = async () => [
+    { ma_danh_muc: 1, ten_loai: 'Máy chiếu, Màn chiếu & Tivi', bieu_tuong: 'projector' },
+    { ma_danh_muc: 2, ten_loai: 'Điều hòa & Máy lạnh', bieu_tuong: 'air-conditioner' },
+    { ma_danh_muc: 3, ten_loai: 'Máy tính & Ngoại vi', bieu_tuong: 'desktop' },
+    { ma_danh_muc: 4, ten_loai: 'Hệ thống Âm thanh', bieu_tuong: 'speaker' },
+    { ma_danh_muc: 5, ten_loai: 'Thiết bị Mạng & Internet', bieu_tuong: 'wifi' },
+    { ma_danh_muc: 6, ten_loai: 'Hệ thống Điện, Đèn & Quạt', bieu_tuong: 'electric' },
+    { ma_danh_muc: 7, ten_loai: 'Cơ sở vật chất khác', bieu_tuong: 'other' }
+  ];
+
+  try {
+    // 1. Nhập số ngoài phạm vi ("9") -> giữ ở bước 1, không gọi update
+    const { req: r1, res: s1 } = taoReqRes({
+      body: { event_name: 'message.text.received', message: { chat: { id: 'chat-buoc1-test' }, text: '9' } }
+    });
+    await zaloDieuKhien.tiepNhanWebhookZalo(r1, s1);
+    assert.equal(buocCapNhat, null);
+    assert.ok(tinNhanDaGui[0].text.includes('từ 1 đến 7'));
+
+    // 2. Nhập tay tên thiết bị lạ ("Kệ đựng phấn") -> qua bước 2 bình thường
+    const { req: r2, res: s2 } = taoReqRes({
+      body: { event_name: 'message.text.received', message: { chat: { id: 'chat-buoc1-test' }, text: 'Kệ đựng phấn' } }
+    });
+    await zaloDieuKhien.tiepNhanWebhookZalo(r2, s2);
+    assert.equal(buocCapNhat, 2);
+  } finally {
+    zaloDichVu.guiTinNhanZalo = banGocGuiTin;
+    prisma.nguoi_dung.findFirst = banGocFindFirst;
+    prisma.phien_hoi_thoai_zalo.findUnique = banGocFindUniquePhien;
+    prisma.phien_hoi_thoai_zalo.update = banGocUpdatePhien;
+    prisma.danh_muc_thiet_bi.findMany = banGocFindManyDm;
+  }
+});
