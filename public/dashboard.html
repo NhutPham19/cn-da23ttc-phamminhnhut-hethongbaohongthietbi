@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bảng điều khiển quản lý tiếp nhận và xử lý báo hỏng thiết bị Đại học Trà Vinh">
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
   <title>Bảng Điều Khiển — Hệ Thống Quản Lý Báo Hỏng Thiết Bị</title>
   
   <!-- Google Fonts: Be Vietnam Pro & JetBrains Mono -->
@@ -187,13 +189,13 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
               </span>
-              <input type="text" id="locTuKhoa" class="form-control border-start-0 ps-0" placeholder="Tìm theo mã #YC, tên thiết bị, phòng..." style="font-size: 13px;">
+              <input type="text" id="locTuKhoa" class="form-control border-start-0 ps-0" placeholder="Tìm theo mã #YC, tên thiết bị, phòng..." style="font-size: 13px;" aria-label="Tìm kiếm yêu cầu báo hỏng">
             </div>
           </div>
 
           <!-- Lọc Trạng thái -->
           <div class="col-6 col-lg-auto col-select">
-            <select id="locTrangThai" class="form-select" style="font-size: 13px;">
+            <select id="locTrangThai" class="form-select" style="font-size: 13px;" aria-label="Lọc theo trạng thái">
               <option value="">Tất cả trạng thái</option>
               <option value="CHO_XU_LY">Chờ xử lý</option>
               <option value="DANG_XU_LY">Đang xử lý</option>
@@ -411,17 +413,17 @@
               <span class="input-group-text bg-white border-end-0">
                 <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
               </span>
-              <input type="text" id="oTimKiemNhanSu" class="form-control border-start-0 ps-0" placeholder="Tìm theo Họ tên, Tài khoản, Email, SĐT hoặc Zalo ID...">
+              <input type="text" id="oTimKiemNhanSu" class="form-control border-start-0 ps-0" placeholder="Tìm theo Họ tên, Tài khoản, Email, SĐT hoặc Zalo ID..." aria-label="Tìm kiếm nhân sự">
             </div>
           </div>
           <div class="col-6 col-md-3">
-            <select id="locVaiTroNhanSu" class="form-select form-select-sm">
+            <select id="locVaiTroNhanSu" class="form-select form-select-sm" aria-label="Lọc theo nhóm vai trò">
               <option value="NOI_BO">Nhân sự nội bộ</option>
               <option value="NGUOI_BAO_HONG">Người báo hỏng</option>
             </select>
           </div>
           <div class="col-6 col-md-2">
-            <select id="locTrangThaiNhanSu" class="form-select form-select-sm">
+            <select id="locTrangThaiNhanSu" class="form-select form-select-sm" aria-label="Lọc theo trạng thái tài khoản">
               <option value="TAT_CA">Tất cả trạng thái</option>
               <option value="HOAT_DONG">Đang hoạt động</option>
               <option value="DA_KHOA">Đã khóa (Chặn)</option>
@@ -563,11 +565,11 @@
               <span class="input-group-text bg-white border-end-0">
                 <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
               </span>
-              <input type="text" id="timKiemPhong" class="form-control border-start-0 ps-0" placeholder="Tìm theo mã phòng (VD: D71.103, A42.102)...">
+              <input type="text" id="timKiemPhong" class="form-control border-start-0 ps-0" placeholder="Tìm theo mã phòng (VD: D71.103, A42.102)..." aria-label="Tìm kiếm phòng học">
             </div>
           </div>
           <div class="col-6 col-md-3">
-            <select id="locLoaiPhong" class="form-select form-select-sm">
+            <select id="locLoaiPhong" class="form-select form-select-sm" aria-label="Lọc theo loại phòng">
               <option value="">Tất cả loại phòng</option>
               <option value="Phòng lý thuyết">Phòng lý thuyết</option>
               <option value="Hội trường">Hội trường</option>
@@ -576,7 +578,7 @@
             </select>
           </div>
           <div class="col-6 col-md-2">
-            <select id="locToaNha" class="form-select form-select-sm">
+            <select id="locToaNha" class="form-select form-select-sm" aria-label="Lọc theo tòa nhà">
               <option value="">Tất cả tòa nhà</option>
             </select>
           </div>
@@ -670,12 +672,12 @@
   <!-- ========================================================================= -->
 
   <!-- MODAL LIGHTBOX: PHÓNG TO ẢNH HIỆN TRƯỜNG (DÙNG CHUNG BẢNG & MODAL) -->
-  <div class="modal fade" id="modalXemAnhLon" tabindex="-1" aria-labelledby="modalXemAnhLon" aria-hidden="true">
+  <div class="modal fade" id="modalXemAnhLon" tabindex="-1" aria-label="Phóng to ảnh hiện trường" aria-hidden="true" style="z-index: 1065;">
     <div class="modal-dialog modal-dialog-centered modal-xl">
       <div class="modal-content">
         <div class="modal-body p-3 text-center position-relative">
           <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Đóng"></button>
-          <img id="anhLonLightbox" src="" alt="Ảnh hiện trường phóng to" class="lightbox-anh mb-3">
+          <img id="anhLonLightbox" alt="Ảnh hiện trường phóng to" class="lightbox-anh mb-3">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-2">
             <div id="chuThichLightbox" class="lightbox-chu-thich text-start">
               <!-- #YC... • Thiết bị • Phòng -->
@@ -761,7 +763,7 @@
               <div class="mb-1">
                 <div class="small text-muted mb-1" style="font-size: 12px; font-weight: 600;">Hình ảnh hiện trường:</div>
                 <div id="khungCoAnh" class="d-none">
-                  <img id="chiTietHinhAnh" src="" alt="Ảnh hiện trường" class="anh-hien-truong-modal">
+                  <img id="chiTietHinhAnh" alt="Ảnh hiện trường" class="anh-hien-truong-modal">
                   <div class="mt-1 d-flex justify-content-between align-items-center">
                     <span class="small text-muted d-inline-flex align-items-center gap-1" style="font-size: 11.5px;"><i class="bi bi-zoom-in text-secondary"></i> Bấm vào ảnh để phóng to</span>
                     <a id="linkAnhGoc" href="#" target="_blank" rel="noopener noreferrer" class="small text-primary text-decoration-none d-inline-flex align-items-center gap-1" style="font-size: 11.5px;">Mở ảnh gốc <i class="bi bi-box-arrow-up-right"></i></a>
@@ -882,7 +884,7 @@
 
             <div class="mb-3">
               <label for="phanCongMaKtv" class="form-label small fw-semibold text-secondary">Chọn Kỹ thuật viên</label>
-              <input type="text" id="oTimKiemKtvPhanCong" class="form-control form-control-sm mb-2" placeholder="Gõ tên, SĐT, tài khoản hoặc email để tìm nhanh KTV...">
+              <input type="text" id="oTimKiemKtvPhanCong" class="form-control form-control-sm mb-2" placeholder="Gõ tên, SĐT, tài khoản hoặc email để tìm nhanh KTV..." aria-label="Tìm nhanh kỹ thuật viên">
               <select id="phanCongMaKtv" class="form-select" required>
                 <option value="">-- Chọn kỹ thuật viên --</option>
               </select>
@@ -983,7 +985,7 @@
               <label for="doiMkHienTai" class="form-label small fw-semibold text-secondary">
                 Mật khẩu hiện tại <span class="text-danger">*</span>
               </label>
-              <input type="password" id="doiMkHienTai" class="form-control" placeholder="Nhập mật khẩu hiện tại..." required>
+              <input type="password" id="doiMkHienTai" class="form-control" placeholder="Nhập mật khẩu hiện tại..." autocomplete="current-password" required>
               <div class="form-text small text-muted" style="font-size: 11px;">Mật khẩu mặc định hệ thống là <code>tvu123</code>. Bạn có thể xóa hoặc chỉnh sửa nếu cần.</div>
             </div>
 
@@ -991,7 +993,7 @@
               <label for="doiMkMoi" class="form-label small fw-semibold text-secondary">
                 Mật khẩu mới <span class="text-danger">*</span>
               </label>
-              <input type="password" id="doiMkMoi" class="form-control" placeholder="Tối thiểu 6 ký tự" required minlength="6">
+              <input type="password" id="doiMkMoi" class="form-control" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password" required minlength="6">
               <div class="form-text small" style="font-size: 11px;">Tối thiểu 6 ký tự, khác mật khẩu hiện tại.</div>
             </div>
 
@@ -999,7 +1001,7 @@
               <label for="doiMkXacNhan" class="form-label small fw-semibold text-secondary">
                 Xác nhận mật khẩu mới <span class="text-danger">*</span>
               </label>
-              <input type="password" id="doiMkXacNhan" class="form-control" placeholder="Nhập lại mật khẩu mới..." required minlength="6">
+              <input type="password" id="doiMkXacNhan" class="form-control" placeholder="Nhập lại mật khẩu mới..." autocomplete="new-password" required minlength="6">
             </div>
 
             <div id="hopLoiDoiMk" class="alert alert-danger d-none py-2 px-3 small mb-0"></div>

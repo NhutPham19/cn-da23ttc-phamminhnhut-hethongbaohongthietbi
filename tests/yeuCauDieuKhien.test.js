@@ -200,3 +200,15 @@ test('yeuCauDieuKhien: phanCongYeuCau khi đổi người phụ trách ghi nhậ
   assert.equal(res.body.thanhCong, true);
   assert.ok(res.body.thongBao.includes('Đã đổi người phụ trách'));
 });
+
+test('yeuCauDieuKhien: layDanhSachYeuCau tìm kiếm tu_khoa bao gồm cả mã/tên phòng và trả về thongKeTrangThai', async () => {
+  const res = taoResGia();
+  await layDanhSachYeuCau({ query: { tu_khoa: 'D71.113' } }, res);
+  assert.equal(res.statusCode, 200);
+  assert.ok(Array.isArray(dieuKienLocFindManyGia.OR));
+  const coViTriPhong = dieuKienLocFindManyGia.OR.some((dk) => dk.vi_tri_phong?.contains === 'D71.113');
+  const coTenPhong = dieuKienLocFindManyGia.OR.some((dk) => dk.phong_hoc?.ten_phong?.contains === 'D71.113');
+  assert.equal(coViTriPhong, true);
+  assert.equal(coTenPhong, true);
+  assert.ok(res.body.thongKeTrangThai);
+});

@@ -33,11 +33,25 @@
   --tt-huy-nen: #FEE2E2;
   --tt-huy-vien: #FECACA;
 
-  /* Mức độ ưu tiên */
-  --ut-khan-cap: #DC2626;
-  --ut-cao: #D97706;
-  --ut-binh-thuong: #475569;
-  --ut-thap: #64748B;
+  /* Mức độ ưu tiên (WCAG AA >= 4.5:1) */
+  --ut-khan-cap: #991B1B;
+  --ut-cao: #92400E;
+  --ut-binh-thuong: #334155;
+  --ut-thap: #475569;
+}
+
+#nhanVaiTro {
+  color: #1E40AF !important;
+  background-color: #DBEAFE !important;
+  border-color: #BFDBFE !important;
+}
+
+#modalXemAnhLon {
+  z-index: 1065;
+}
+
+#khuVucTabYeuCau .table-responsive {
+  min-height: 320px;
 }
 
 * {

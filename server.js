@@ -13,6 +13,18 @@ const app = express();
 app.set('trust proxy', 1); // Render đứng sau 1 lớp proxy: req.ip mới là IP thật của người dùng
 app.disable('x-powered-by');
 
+// Security Headers chuẩn bảo vệ XSS, Clickjacking, MIME-sniffing
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  if (process.env.NODE_ENV === 'production') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
+
 // Các Middleware cơ bản
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
@@ -35,8 +47,11 @@ app.get('/health', (req, res) => {
 // Tuyến đường tiếp nhận Webhook Zalo Bot
 app.use('/webhook/zalo', zaloTuyenDuong);
 
-// Tuyến đường RESTful API cho Web Dashboard
-app.use('/api', apiTuyenDuong);
+// Tuyến đường RESTful API cho Web Dashboard (không cache dữ liệu nhạy cảm)
+app.use('/api', (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+}, apiTuyenDuong);
 
 // Middleware bắt lỗi 404
 app.use((req, res) => {

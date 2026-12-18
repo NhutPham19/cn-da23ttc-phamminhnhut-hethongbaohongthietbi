@@ -441,7 +441,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!phanHoi.ok) {
         window.location.replace('/index.html');
-        return;
+        return false;
       }
 
       const ketQua = await phanHoi.json();
@@ -487,9 +487,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (nguoiDungHienTai.doi_mat_khau_lan_dau) {
         moModalDoiMatKhau(true);
       }
+      return true;
     } catch (loi) {
       console.error('Lỗi lấy thông tin người dùng:', loi);
       window.location.replace('/index.html');
+      return false;
     }
   }
 
@@ -608,17 +610,23 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Cập nhật thẻ tổng số
-      if (demTongSo) demTongSo.textContent = tongSo;
+      // Cập nhật 4 thẻ KPI (dùng chung cho cả Admin và KTV)
+      const tkTt = ketQua.thongKeTrangThai;
+      if (tkTt) {
+        if (demTongSo) demTongSo.textContent = tkTt.tongSo ?? tongSo;
+        if (demChoXuLy) demChoXuLy.textContent = tkTt.choXuLy ?? 0;
+        if (demDangXuLy) demDangXuLy.textContent = tkTt.dangXuLy ?? 0;
+        if (demHoanThanh) demHoanThanh.textContent = tkTt.hoanThanh ?? 0;
+      } else {
+        if (demTongSo) demTongSo.textContent = tongSo;
+        taiThongKeSoLuongNhanh();
+      }
 
       // Render các dòng trên bảng bằng template
       hienThiBangYeuCau(danhSach);
 
       // Cập nhật phân trang
       hienThiPhanTrang(tongSo, soTrang);
-
-      // Tải kèm thống kê tóm tắt 4 thẻ số lượng (nếu là Admin thì gọi nhẹ)
-      taiThongKeSoLuongNhanh();
     } catch (loi) {
       console.error('Lỗi nạp danh sách yêu cầu:', loi);
     }
@@ -656,7 +664,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (yc.duong_dan_anh && typeof yc.duong_dan_anh === 'string' && yc.duong_dan_anh.startsWith('https://')) {
           const img = document.createElement('img');
           img.className = 'anh-thumbnail-bang';
-          img.src = yc.duong_dan_anh;
+          img.src = yc.duong_dan_anh.includes('res.cloudinary.com') && yc.duong_dan_anh.includes('/upload/')
+            ? yc.duong_dan_anh.replace('/upload/', '/upload/w_120,h_120,c_fill,f_auto,q_auto/')
+            : yc.duong_dan_anh;
           img.alt = yc.ten_thiet_bi || 'Ảnh hiện trường';
           img.loading = 'lazy';
           img.title = 'Bấm để xem ảnh hiện trường';
@@ -1054,7 +1064,7 @@ document.addEventListener('DOMContentLoaded', () => {
         khungCoAnh.classList.remove('d-none');
         khungKhongAnh.classList.add('d-none');
       } else {
-        chiTietHinhAnh.src = '';
+        chiTietHinhAnh.removeAttribute('src');
         chiTietHinhAnh.onclick = null;
         khungCoAnh.classList.add('d-none');
         khungKhongAnh.classList.remove('d-none');
@@ -2878,7 +2888,11 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (khuVucTabNhanSu && !khuVucTabNhanSu.classList.contains('d-none')) {
           taiDanhSachNhanSu();
         } else if (khuVucTabPhong && !khuVucTabPhong.classList.contains('d-none')) {
-          taiDanhSachPhong();
+          if (khungQuanLyDanhMucThietBi && !khungQuanLyDanhMucThietBi.classList.contains('d-none')) {
+            taiDanhSachDanhMucThietBi();
+          } else {
+            taiDanhSachPhong();
+          }
         }
       }
     }, 20000); // 20 giây
@@ -2888,7 +2902,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // 15. KHỞI CHẠY LẦN ĐẦU
   // =========================================================================
   async function khoiTao() {
-    await taiThongTinNguoiDung();
+    const daDangNhap = await taiThongTinNguoiDung();
+    if (!daDangNhap) return;
     await taiDanhMucHeThong();
     await taiDanhSachYeuCau();
     batDauDongBoTuDong();

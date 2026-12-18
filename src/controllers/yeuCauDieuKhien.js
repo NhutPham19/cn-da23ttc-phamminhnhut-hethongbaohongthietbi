@@ -146,7 +146,9 @@ function xayDungDieuKienLocYeuCau(query = {}, nguoiDung = null) {
     dieuKienLoc.OR = [
       { ma_yeu_cau: { contains: tuKhoaTimKiem, mode: 'insensitive' } },
       { ten_thiet_bi: { contains: tuKhoaTimKiem, mode: 'insensitive' } },
-      { mo_ta_loi: { contains: tuKhoaTimKiem, mode: 'insensitive' } }
+      { mo_ta_loi: { contains: tuKhoaTimKiem, mode: 'insensitive' } },
+      { vi_tri_phong: { contains: tuKhoaTimKiem, mode: 'insensitive' } },
+      { phong_hoc: { ten_phong: { contains: tuKhoaTimKiem, mode: 'insensitive' } } }
     ];
     thongTinLoc.tu_khoa = tuKhoaTimKiem;
   }
@@ -173,7 +175,7 @@ async function layDanhSachYeuCau(req, res) {
     }
     const { dieuKienLoc } = ketQuaLoc;
 
-    const [tongSo, danhSach] = await Promise.all([
+    const [tongSo, danhSach, nhomTrangThai] = await Promise.all([
       prisma.yeu_cau_bao_hong.count({ where: dieuKienLoc }),
       prisma.yeu_cau_bao_hong.findMany({
         where: dieuKienLoc,
@@ -187,8 +189,32 @@ async function layDanhSachYeuCau(req, res) {
           danh_muc: true,
           phong_hoc: true
         }
-      })
+      }),
+      typeof prisma.yeu_cau_bao_hong.groupBy === 'function'
+        ? prisma.yeu_cau_bao_hong.groupBy({
+            by: ['trang_thai'],
+            _count: { trang_thai: true }
+          }).catch(() => [])
+        : Promise.resolve([])
     ]);
+
+    const thongKeTrangThai = {
+      tongSo: 0,
+      choXuLy: 0,
+      dangXuLy: 0,
+      hoanThanh: 0,
+      huy: 0
+    };
+    if (Array.isArray(nhomTrangThai)) {
+      nhomTrangThai.forEach((item) => {
+        const sl = item._count?.trang_thai || 0;
+        thongKeTrangThai.tongSo += sl;
+        if (item.trang_thai === 'CHO_XU_LY') thongKeTrangThai.choXuLy = sl;
+        else if (item.trang_thai === 'DANG_XU_LY') thongKeTrangThai.dangXuLy = sl;
+        else if (item.trang_thai === 'HOAN_THANH') thongKeTrangThai.hoanThanh = sl;
+        else if (item.trang_thai === 'HUY') thongKeTrangThai.huy = sl;
+      });
+    }
 
     let danhSachKetQua = danhSach;
     const danhSachZaloId = danhSach.map((y) => y.ma_nguoi_bao_zalo).filter(Boolean);
@@ -217,6 +243,7 @@ async function layDanhSachYeuCau(req, res) {
       trang: trangHienTai,
       soTrang: Math.ceil(tongSo / soLuongTrang) || 1,
       soLuong: soLuongTrang,
+      thongKeTrangThai,
       duLieu: danhSachKetQua
     });
   } catch (loi) {
