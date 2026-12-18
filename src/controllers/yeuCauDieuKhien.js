@@ -322,7 +322,7 @@ async function capNhatTrangThaiYeuCau(req, res) {
       });
     }
 
-    if (nguoiThaoTac.vai_tro !== 'ADMIN') {
+    if (String(nguoiThaoTac?.vai_tro || '').toUpperCase() !== 'ADMIN') {
       if (yeuCauHienTai.ma_ky_thuat_vien && yeuCauHienTai.ma_ky_thuat_vien !== nguoiThaoTac.ma_nguoi_dung) {
         return res.status(403).json({
           thanhCong: false,
@@ -640,7 +640,7 @@ async function chuanHoaYeuCau(req, res) {
     }
 
     // 3. Phân quyền: KTV không chuẩn hóa yêu cầu đang giao cho KTV khác
-    if (req.nguoiDung.vai_tro !== 'ADMIN') {
+    if (String(req.nguoiDung?.vai_tro || '').toUpperCase() !== 'ADMIN') {
       if (yeuCauHienTai.ma_ky_thuat_vien && yeuCauHienTai.ma_ky_thuat_vien !== req.nguoiDung.ma_nguoi_dung) {
         return res.status(403).json({
           thanhCong: false,

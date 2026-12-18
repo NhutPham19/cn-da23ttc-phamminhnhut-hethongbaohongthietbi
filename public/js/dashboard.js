@@ -781,7 +781,7 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
       } else if (yc.trang_thai === 'DANG_XU_LY') {
-        if (laAdmin || laNguoiPhuTrach) {
+        if (laNguoiPhuTrach || (laAdmin && !yc.ma_ky_thuat_vien)) {
           nutThaoTacChinh.textContent = 'Hoàn thành';
           nutThaoTacChinh.className = 'nut-thao-tac-chinh btn btn-sm btn-success d-inline-flex align-items-center gap-1';
           nutThaoTacChinh.onclick = () => moModalCapNhat(yc, 'HOAN_THANH');

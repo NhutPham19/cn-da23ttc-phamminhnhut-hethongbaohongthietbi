@@ -212,3 +212,28 @@ test('yeuCauDieuKhien: layDanhSachYeuCau tìm kiếm tu_khoa bao gồm cả mã/
   assert.equal(coTenPhong, true);
   assert.ok(res.body.thongKeTrangThai);
 });
+
+test('yeuCauDieuKhien: ADMIN được phép cập nhật HOAN_THANH cho yêu cầu đang phân công cho KTV khác', async () => {
+  const admin = { ma_nguoi_dung: 99, vai_tro: 'ADMIN', ho_ten: 'Quản trị viên' };
+  yeuCauHienTaiMock = {
+    ma_yeu_cau_bao_hong: 7,
+    ma_yeu_cau: '#YC202610281234',
+    trang_thai: 'DANG_XU_LY',
+    ma_ky_thuat_vien: 1,
+    ma_nguoi_bao_zalo: 'chat-sv-zalo'
+  };
+
+  const res = taoResGia();
+  await capNhatTrangThaiYeuCau(
+    {
+      params: { id: '7' },
+      query: {},
+      body: { trang_thai_moi: 'HOAN_THANH', ghi_chu_ket_qua: 'Admin xác nhận đã thay bàn mới' },
+      nguoiDung: admin
+    },
+    res
+  );
+
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.thanhCong, true);
+});
