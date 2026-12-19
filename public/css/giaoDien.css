@@ -1000,6 +1000,17 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
     text-align: right;
   }
 
+  #bangNhanSu tbody td[data-label="Email / SĐT"] .nhom-lien-he-nv {
+    text-align: right;
+  }
+
+  #khungQuanLyDanhMucThietBi .bang-du-lieu tbody td[data-label="Mô tả"] {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    text-align: left;
+  }
+
   .bang-du-lieu tbody td.cot-thao-tac-mobile {
     border-bottom: none;
     padding-top: 10px;

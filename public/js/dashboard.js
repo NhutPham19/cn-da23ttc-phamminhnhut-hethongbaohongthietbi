@@ -1792,14 +1792,17 @@ document.addEventListener('DOMContentLoaded', () => {
           // 5. Email / SĐT
           const tdLienHe = document.createElement('td');
           tdLienHe.dataset.label = 'Email / SĐT';
+          const nhomLienHe = document.createElement('div');
+          nhomLienHe.className = 'nhom-lien-he-nv';
           const divEmail = document.createElement('div');
           divEmail.className = 'small';
           divEmail.textContent = u.email || '-';
           const divSdt = document.createElement('div');
           divSdt.className = 'small text-muted font-mono';
           divSdt.textContent = u.so_dien_thoai || '';
-          tdLienHe.appendChild(divEmail);
-          if (u.so_dien_thoai) tdLienHe.appendChild(divSdt);
+          nhomLienHe.appendChild(divEmail);
+          if (u.so_dien_thoai) nhomLienHe.appendChild(divSdt);
+          tdLienHe.appendChild(nhomLienHe);
           tr.appendChild(tdLienHe);
 
           // 6. Zalo Chat ID
