@@ -576,7 +576,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================================================
   // 6. LẤY & HIỂN THỊ DANH SÁCH YÊU CẦU BÁO HỎNG (CHỐNG XSS 100%)
   // =========================================================================
+  let dangTaiYeuCau = false;
   async function taiDanhSachYeuCau() {
+    if (dangTaiYeuCau) return;
+    dangTaiYeuCau = true;
     try {
       const thamSo = new URLSearchParams();
       thamSo.append('trang', boLoc.trang);
@@ -629,6 +632,8 @@ document.addEventListener('DOMContentLoaded', () => {
       hienThiPhanTrang(tongSo, soTrang);
     } catch (loi) {
       console.error('Lỗi nạp danh sách yêu cầu:', loi);
+    } finally {
+      dangTaiYeuCau = false;
     }
   }
 
@@ -1398,7 +1403,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================================================
   // 12. TAB 2: BÁO CÁO & HIỆU SUẤT XỬ LÝ (VIỆT HÓA 100%)
   // =========================================================================
+  let dangTaiBaoCao = false;
   async function taiBaoCaoHieuSuat() {
+    if (dangTaiBaoCao) return;
+    dangTaiBaoCao = true;
     try {
       const phanHoi = await fetch('/api/thong-ke', {
         headers: { 'Accept': 'application/json' }
@@ -1494,6 +1502,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } catch (loi) {
       console.warn('Lỗi nạp báo cáo thống kê:', loi);
+    } finally {
+      dangTaiBaoCao = false;
     }
   }
 
@@ -1640,8 +1650,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================================================
   // 13.1. QUẢN LÝ NHÂN SỰ & KỸ THUẬT VIÊN (ADMIN ONLY)
   // =========================================================================
+  let dangTaiNhanSu = false;
   async function taiDanhSachNhanSu() {
-    if (!thanBangNhanSu) return;
+    if (!thanBangNhanSu || dangTaiNhanSu) return;
+    dangTaiNhanSu = true;
     try {
       const tuKhoa = oTimKiemNhanSu ? oTimKiemNhanSu.value.trim() : '';
       const vaiTro = locVaiTroNhanSu ? locVaiTroNhanSu.value : 'NOI_BO';
@@ -1855,6 +1867,8 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     } catch (loi) {
       console.error('Lỗi nạp danh sách nhân sự:', loi);
+    } finally {
+      dangTaiNhanSu = false;
     }
   }
 
@@ -2723,8 +2737,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  let dangTaiDanhMucThietBi = false;
   async function taiDanhSachDanhMucThietBi() {
-    if (!thanBangDanhMucThietBi) return;
+    if (!thanBangDanhMucThietBi || dangTaiDanhMucThietBi) return;
+    dangTaiDanhMucThietBi = true;
     try {
       const tuKhoa = timKiemDanhMucThietBi ? timKiemDanhMucThietBi.value.trim() : '';
       const params = new URLSearchParams();
@@ -2813,6 +2829,8 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     } catch (loi) {
       console.error('Lỗi tải danh mục thiết bị:', loi);
+    } finally {
+      dangTaiDanhMucThietBi = false;
     }
   }
 

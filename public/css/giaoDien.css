@@ -183,6 +183,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
   transition: all 0.15s ease-in-out;
 }
 
@@ -810,25 +811,61 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 
 /* ========================================================= */
+/* VÙNG CHẠM CHUẨN MOBILE CHO TRANG ĐĂNG NHẬP                */
+/* ========================================================= */
+#bieuMauDangNhap .form-control,
+#nutAnHienMatKhau,
+#nutDangNhap {
+  min-height: 44px;
+}
+
+#linkQuenMatKhau {
+  display: inline-block;
+  padding: 6px 4px;
+}
+
+/* ========================================================= */
 /* GIAO DIỆN MOBILE (< 768px): TOPBAR, TAB 1 DÒNG & CARD     */
 /* ========================================================= */
 @media (max-width: 767.98px) {
   .topbar-he-thong {
-    padding: 10px 12px;
+    padding: 8px 10px;
+  }
+
+  .topbar-he-thong img[src="logo.svg"] {
+    width: 30px;
+    height: 30px;
+  }
+
+  .topbar-he-thong #avatarChuCai {
+    width: 30px !important;
+    height: 30px !important;
+    font-size: 11px !important;
+  }
+
+  .topbar-he-thong .btn {
+    padding: 6px 8px;
+    min-height: 36px;
+    min-width: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .ten-he-thong-topbar {
     font-size: 13px !important;
-    line-height: 1.25;
+    line-height: 1.2;
+    white-space: nowrap;
   }
 
   .tab-dieu-huong {
     overflow-x: auto;
     flex-wrap: nowrap;
+    justify-content: space-between;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    gap: 4px;
-    margin-bottom: 14px;
+    gap: 2px;
+    margin-bottom: 12px;
   }
 
   .tab-dieu-huong::-webkit-scrollbar {
@@ -838,15 +875,27 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .tab-dieu-huong .nut-tab {
     white-space: nowrap;
     flex: 0 0 auto;
-    padding: 8px 10px;
-    font-size: 13px;
-    gap: 5px;
+    padding: 8px 6px;
+    font-size: 12px;
+    gap: 4px;
+    min-height: 40px;
   }
 
   .tab-dieu-huong .nut-tab svg {
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
     flex-shrink: 0;
+  }
+
+  .thanh-bo-loc-container .form-select-sm {
+    padding-left: 8px;
+    padding-right: 24px;
+    font-size: 12.5px;
+    min-height: 40px;
+  }
+
+  .thanh-bo-loc-container .form-control-sm {
+    min-height: 40px;
   }
 
   /* Chuyển các bảng .bang-du-lieu sang dạng Card dọc trên mobile */
@@ -915,6 +964,44 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
     max-width: 100%;
   }
 
+  /* Tối ưu riêng Card Tab 1 (Yêu cầu): tránh tràn ngang ô Mã YC & Người báo */
+  #khuVucTabYeuCau .bang-du-lieu tbody td[data-label="Mã YC & Người báo"] {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    text-align: left;
+  }
+
+  #khuVucTabYeuCau .bang-du-lieu tbody td[data-label="Mã YC & Người báo"]::before {
+    display: none;
+  }
+
+  #khuVucTabYeuCau .bang-du-lieu tbody td[data-label="Mã YC & Người báo"] > .d-flex {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  #khuVucTabYeuCau .bang-du-lieu tbody td[data-label="Thiết bị"] {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    text-align: left;
+  }
+
+  #khuVucTabYeuCau .bang-du-lieu tbody td[data-label="Phòng / Ưu tiên"] {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    text-align: left;
+  }
+
+  #khuVucTabYeuCau .bang-du-lieu tbody td[data-label="Phòng / Ưu tiên"]::before {
+    width: 100%;
+    margin-bottom: 2px;
+  }
+
   .bang-du-lieu tbody td.cot-thao-tac-mobile {
     border-bottom: none;
     padding-top: 10px;
@@ -928,7 +1015,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   }
 
   .bang-du-lieu tbody td.cot-thao-tac-mobile button {
-    min-height: 36px;
+    min-height: 40px;
+    padding: 6px 12px;
   }
 
   .bang-du-lieu tbody td[colspan] {

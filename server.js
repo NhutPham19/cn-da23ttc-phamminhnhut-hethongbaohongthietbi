@@ -19,6 +19,7 @@ app.use((req, res, next) => {
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://res.cloudinary.com https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
   if (process.env.NODE_ENV === 'production') {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
@@ -29,6 +30,14 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 app.use(cookieParser());
+
+// Chặn truy cập trực tiếp /dashboard.html khi chưa có cookie phiên (redirect 302 từ server)
+app.get('/dashboard.html', (req, res, next) => {
+  if (!req.cookies || !req.cookies.token) {
+    return res.redirect(302, '/');
+  }
+  return next();
+});
 
 // Phục vụ tệp tĩnh Web Dashboard (Giao diện) — luôn kiểm tra lại bản mới khi deploy
 app.use(express.static(path.join(__dirname, 'public'), {
