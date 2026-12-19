@@ -829,7 +829,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 /* ========================================================= */
 @media (max-width: 767.98px) {
   .topbar-he-thong {
-    padding: 8px 10px;
+    height: 54px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
   }
 
   .topbar-he-thong img[src="logo.svg"] {
@@ -853,19 +856,25 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   }
 
   .ten-he-thong-topbar {
-    font-size: 13px !important;
-    line-height: 1.2;
-    white-space: nowrap;
+    font-size: 11px !important;
+    line-height: 1.25;
+    white-space: normal;
   }
 
   .tab-dieu-huong {
+    position: sticky;
+    top: 54px;
+    z-index: 1010;
+    background: #FFFFFF;
     overflow-x: auto;
     flex-wrap: nowrap;
     justify-content: space-between;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     gap: 2px;
-    margin-bottom: 12px;
+    margin: -16px -12px 12px -12px;
+    padding: 4px 10px 0 10px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
   }
 
   .tab-dieu-huong::-webkit-scrollbar {
@@ -982,24 +991,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
     gap: 4px;
   }
 
-  #khuVucTabYeuCau .bang-du-lieu tbody td[data-label="Thiết bị"] {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-    text-align: left;
+  #khuVucTabYeuCau .bang-du-lieu tbody td[data-label="Thiết bị"] > .d-flex {
+    justify-content: flex-end;
+    text-align: right;
   }
 
-  #khuVucTabYeuCau .bang-du-lieu tbody td[data-label="Phòng / Ưu tiên"] {
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px 8px;
-    text-align: left;
-  }
-
-  #khuVucTabYeuCau .bang-du-lieu tbody td[data-label="Phòng / Ưu tiên"]::before {
-    width: 100%;
-    margin-bottom: 2px;
+  #khuVucTabYeuCau .bang-du-lieu tbody td[data-label="Phòng / Ưu tiên"] .nhom-phong-uu-tien {
+    text-align: right;
   }
 
   .bang-du-lieu tbody td.cot-thao-tac-mobile {
