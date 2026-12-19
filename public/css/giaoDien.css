@@ -1004,11 +1004,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
     text-align: right;
   }
 
-  #khungQuanLyDanhMucThietBi .bang-du-lieu tbody td[data-label="Mô tả"] {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
-    text-align: left;
+  #khungQuanLyDanhMucThietBi .bang-du-lieu tbody td[data-label="Mô tả"] .cot-mo-ta-dm {
+    max-width: 68%;
+    text-align: right;
   }
 
   .bang-du-lieu tbody td.cot-thao-tac-mobile {
