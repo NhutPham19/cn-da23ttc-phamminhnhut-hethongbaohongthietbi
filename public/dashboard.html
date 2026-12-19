@@ -15,7 +15,7 @@
   <!-- Bootstrap 5.3 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <!-- Giao diện chuẩn hành chính / Institutional Light Mode -->
-  <link rel="stylesheet" href="css/giaoDien.css">
+  <link rel="stylesheet" href="css/giaoDien.css?v=20261219">
 </head>
 <body>
 
@@ -28,7 +28,7 @@
       <div class="d-flex align-items-center gap-3">
         <img src="logo.svg" alt="Biểu trưng Hệ thống" width="38" height="38">
         <div>
-          <div class="fw-bold text-dark" style="font-size: 16px; letter-spacing: -0.01em;">HỆ THỐNG QUẢN LÝ BÁO HỎNG THIẾT BỊ</div>
+          <div class="fw-bold text-dark ten-he-thong-topbar" style="font-size: 16px; letter-spacing: -0.01em;">HỆ THỐNG QUẢN LÝ BÁO HỎNG THIẾT BỊ</div>
           <div class="text-muted small d-none d-sm-block" style="font-size: 11px;">Bảng điều khiển tác nghiệp & tiếp nhận sự cố</div>
         </div>
       </div>
@@ -86,7 +86,7 @@
         <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
         </svg>
-        Danh sách Yêu cầu & Điều phối
+        <span class="d-none d-sm-inline">Danh sách </span>Yêu cầu<span class="d-none d-sm-inline"> &amp; Điều phối</span>
       </button>
 
       <!-- Tab Báo cáo: Chỉ hiển thị cho Admin -->
@@ -94,7 +94,7 @@
         <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
         </svg>
-        Báo cáo & Hiệu suất xử lý
+        Báo cáo<span class="d-none d-sm-inline"> &amp; Hiệu suất xử lý</span>
       </button>
 
       <!-- Tab Quản lý Nhân sự: Chỉ hiển thị cho Admin -->
@@ -102,7 +102,7 @@
         <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
         </svg>
-        Quản lý Người dùng
+        <span class="d-none d-sm-inline">Quản lý </span>Người dùng
       </button>
 
       <!-- Tab Quản lý Danh mục (Phòng học & Thiết bị): Chỉ hiển thị cho Admin -->
@@ -110,7 +110,7 @@
         <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
         </svg>
-        Quản lý Danh mục
+        <span class="d-none d-sm-inline">Quản lý </span>Danh mục
       </button>
     </div>
 
@@ -483,7 +483,7 @@
       
       <!-- 5 Thẻ Đếm Thống Kê Nhanh Phòng Học (Chuẩn Pure Light Mode) -->
       <div class="row g-3 mb-3">
-        <div class="col-6 col-lg">
+        <div class="col-12 col-lg">
           <div class="the-trang the-kpi-nhanh d-flex align-items-center justify-content-between">
             <div>
               <div class="kpi-tieu-de">Tổng số phòng</div>
@@ -1124,7 +1124,7 @@
   <template id="mauDongYeuCau">
     <tr>
       <!-- Cột 1: Mã YC & Người báo -->
-      <td>
+      <td data-label="Mã YC &amp; Người báo">
         <div class="d-flex align-items-center gap-2">
           <span class="dong-ma-yc fw-bold font-mono text-dark" style="font-size: 13.5px;"></span>
           <span class="dong-thoi-gian-tao text-muted" style="font-size: 11.5px;"></span>
@@ -1132,7 +1132,7 @@
         <div class="dong-nguoi-bao mt-1"></div>
       </td>
       <!-- Cột 2: Thiết bị & Ảnh (Bố cục flex ngang) -->
-      <td>
+      <td data-label="Thiết bị">
         <div class="d-flex align-items-center gap-2">
           <div class="dong-hop-anh flex-shrink-0">
             <!-- Thumbnail 44x44 hoặc Placeholder -->
@@ -1144,25 +1144,25 @@
         </div>
       </td>
       <!-- Cột 3: Phòng / Ưu tiên -->
-      <td>
+      <td data-label="Phòng / Ưu tiên">
         <div class="dong-vi-tri-phong fw-semibold text-dark" style="font-size: 13.5px;"></div>
         <div class="mt-1">
           <span class="dong-muc-uu-tien badge"></span>
         </div>
       </td>
       <!-- Cột 4: Trạng thái -->
-      <td>
+      <td data-label="Trạng thái">
         <span class="dong-trang-thai huy-hieu-tt">
           <span class="cham-trang-thai"></span>
           <span class="chu-trang-thai"></span>
         </span>
       </td>
       <!-- Cột 5: Phụ trách -->
-      <td>
+      <td data-label="Phụ trách">
         <span class="dong-ktv-phu-trach small"></span>
       </td>
       <!-- Cột 6: Thao tác -->
-      <td class="text-end">
+      <td class="text-end cot-thao-tac-mobile" data-label="Thao tác">
         <div class="d-inline-flex gap-2">
           <button class="nut-thao-tac-chinh btn-chinh" type="button"></button>
           <button class="nut-xem-chi-tiet btn-phu" type="button">Chi tiết</button>
@@ -1199,23 +1199,23 @@
   <template id="mauHangPhong">
     <tr>
       <!-- Cột 1: Mã phòng -->
-      <td>
+      <td data-label="Mã phòng">
         <span class="cot-ma-phong fw-bold font-mono text-dark" style="font-size: 13.5px;"></span>
       </td>
       <!-- Cột 2: Phân loại -->
-      <td>
+      <td data-label="Phân loại">
         <span class="cot-loai-phong badge"></span>
       </td>
       <!-- Cột 3: Vị trí / Tòa nhà & Tầng -->
-      <td>
+      <td data-label="Vị trí">
         <div class="cot-vi-tri text-secondary small"></div>
       </td>
       <!-- Cột 4: Số lượt báo hỏng -->
-      <td>
+      <td data-label="Lượt báo hỏng">
         <span class="cot-so-luot badge bg-light text-dark border font-mono">0</span>
       </td>
       <!-- Cột 5: Thao tác -->
-      <td class="text-end cot-thao-tac">
+      <td class="text-end cot-thao-tac cot-thao-tac-mobile" data-label="Thao tác">
         <div class="d-inline-flex gap-2">
           <button class="nut-sua-phong btn-phu btn-sm" type="button" style="min-height: 32px; padding: 4px 10px; font-size: 12px;">
             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
@@ -1327,17 +1327,17 @@
   <!-- Mẫu 1 dòng danh mục thiết bị (Tab 4 - Chống XSS 100%) -->
   <template id="mauHangDanhMucThietBi">
     <tr>
-      <td class="text-center font-mono text-muted cot-stt-dm" style="font-size: 13px;"></td>
-      <td>
+      <td class="text-center font-mono text-muted cot-stt-dm" data-label="STT" style="font-size: 13px;"></td>
+      <td data-label="Tên danh mục">
         <span class="cot-ten-dm fw-semibold text-dark" style="font-size: 13.5px;"></span>
       </td>
-      <td>
+      <td data-label="Mô tả">
         <span class="cot-mo-ta-dm text-secondary small"></span>
       </td>
-      <td class="text-center">
+      <td class="text-center" data-label="Lượt báo hỏng">
         <span class="cot-so-luot-dm badge bg-light text-dark border font-mono">0</span>
       </td>
-      <td class="text-end">
+      <td class="text-end cot-thao-tac-mobile" data-label="Thao tác">
         <div class="d-inline-flex gap-2">
           <button class="nut-sua-dm btn-phu btn-sm" type="button" style="min-height: 32px; padding: 4px 10px; font-size: 12px;">
             <i class="bi bi-pencil"></i> Sửa
@@ -1355,6 +1355,6 @@
   <!-- Thư viện Thông báo SweetAlert2 Toast & Dialog -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <!-- Logic điều phối Dashboard (Chống XSS 100%, Polling 20s, Khóa Lạc Quan 409) -->
-  <script src="js/dashboard.js?v=20261216"></script>
+  <script src="js/dashboard.js?v=20261219"></script>
 </body>
 </html>

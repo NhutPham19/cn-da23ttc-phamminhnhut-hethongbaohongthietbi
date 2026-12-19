@@ -440,14 +440,13 @@ function taoBaoCaoPdfBuffer({ danhSach = [], nguoiXuat = {}, boLoc = {}, thoiDie
       const cacCot = [
         { khoa: 'stt', tieuDe: 'STT', rong: 26, canLe: 'center' },
         { khoa: 'ma', tieuDe: 'Mã yêu cầu', rong: 94, canLe: 'left' },
-        { khoa: 'thietBi', tieuDe: 'Thiết bị', rong: 100, canLe: 'left' },
+        { khoa: 'thietBi', tieuDe: 'Thiết bị', rong: 114, canLe: 'left' },
         { khoa: 'phong', tieuDe: 'Phòng học', rong: 76, canLe: 'left' },
-        { khoa: 'uuTien', tieuDe: 'Ưu tiên', rong: 58, canLe: 'center' },
         { khoa: 'trangThai', tieuDe: 'Trạng thái', rong: 72, canLe: 'center' },
         { khoa: 'ktv', tieuDe: 'KTV phụ trách', rong: 84, canLe: 'left' },
         { khoa: 'ngayTao', tieuDe: 'Ngày tạo', rong: 80, canLe: 'center' },
-        { khoa: 'moTa', tieuDe: 'Mô tả sự cố', rong: 96, canLe: 'left' },
-        { khoa: 'ghiChu', tieuDe: 'Ghi chú xử lý', rong: 88, canLe: 'left' }
+        { khoa: 'moTa', tieuDe: 'Mô tả sự cố', rong: 120, canLe: 'left' },
+        { khoa: 'ghiChu', tieuDe: 'Ghi chú xử lý', rong: 108, canLe: 'left' }
       ];
 
       const CHIEU_CAO_TIEU_DE_BANG = 23;
@@ -591,7 +590,7 @@ function taoBaoCaoPdfBuffer({ danhSach = [], nguoiXuat = {}, boLoc = {}, thoiDie
 
         doc.font('BeVietnam').fontSize(7.5).fillColor('#64748B')
           .text(
-            'Tài liệu được xuất trực tiếp từ Hệ thống Quản lý Báo hỏng Thiết bị — Đại học Trà Vinh (Đã khóa chỉnh sửa để bảo toàn số liệu).',
+            'Tài liệu được xuất trực tiếp từ Hệ thống Quản lý Báo hỏng Thiết bị — Đại học Trà Vinh.',
             LE_TRAI,
             yChanTrang,
             { width: CHIEU_RONG_NOI_DUNG - 90, align: 'left', lineBreak: false }

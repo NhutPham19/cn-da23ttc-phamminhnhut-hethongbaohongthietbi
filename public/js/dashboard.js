@@ -1717,12 +1717,14 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1. Mã
         const tdMa = document.createElement('td');
         tdMa.className = 'font-mono fw-bold text-dark';
+        tdMa.dataset.label = laNguoiBaoHong ? 'Mã' : 'Mã NV';
         tdMa.textContent = `#${u.ma_nguoi_dung}`;
         tr.appendChild(tdMa);
 
         if (laNguoiBaoHong) {
           // 2. Vai trò (Giảng viên / Sinh viên)
           const tdVaiTro = document.createElement('td');
+          tdVaiTro.dataset.label = 'Vai trò';
           const badgeVaiTro = document.createElement('span');
           if (u.vai_tro === 'GIANG_VIEN') {
             badgeVaiTro.className = 'badge bg-primary-subtle text-primary border border-primary-subtle';
@@ -1737,23 +1739,27 @@ document.addEventListener('DOMContentLoaded', () => {
           // 3. Email (bỏ SĐT)
           const tdEmail = document.createElement('td');
           tdEmail.className = 'small';
+          tdEmail.dataset.label = 'Email';
           tdEmail.textContent = u.email || '-';
           tr.appendChild(tdEmail);
         } else {
           // 2. Tài khoản
           const tdTk = document.createElement('td');
           tdTk.className = 'fw-semibold text-primary font-mono';
+          tdTk.dataset.label = 'Tài khoản';
           tdTk.textContent = u.tai_khoan;
           tr.appendChild(tdTk);
 
           // 3. Họ và tên
           const tdTen = document.createElement('td');
           tdTen.className = 'fw-medium text-dark';
+          tdTen.dataset.label = 'Họ và tên';
           tdTen.textContent = u.ho_ten;
           tr.appendChild(tdTen);
 
           // 4. Vai trò
           const tdVaiTro = document.createElement('td');
+          tdVaiTro.dataset.label = 'Vai trò';
           const badgeVaiTro = document.createElement('span');
           if (u.vai_tro === 'ADMIN') {
             badgeVaiTro.className = 'badge bg-primary text-white border border-primary';
@@ -1773,6 +1779,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           // 5. Email / SĐT
           const tdLienHe = document.createElement('td');
+          tdLienHe.dataset.label = 'Email / SĐT';
           const divEmail = document.createElement('div');
           divEmail.className = 'small';
           divEmail.textContent = u.email || '-';
@@ -1785,6 +1792,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           // 6. Zalo Chat ID
           const tdZalo = document.createElement('td');
+          tdZalo.dataset.label = 'Zalo Chat ID';
           if (u.chat_id_zalo) {
             const badgeZalo = document.createElement('span');
             badgeZalo.className = 'badge bg-info-subtle text-info-emphasis border border-info-subtle font-mono';
@@ -1801,6 +1809,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 7. Trạng thái
         const tdTt = document.createElement('td');
+        tdTt.dataset.label = 'Trạng thái';
         const badgeTt = document.createElement('span');
         badgeTt.className = u.trang_thai_hoat_dong
           ? 'badge bg-success-subtle text-success border border-success-subtle'
@@ -1811,7 +1820,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 8. Thao tác
         const tdThaoTac = document.createElement('td');
-        tdThaoTac.className = 'text-end';
+        tdThaoTac.className = 'text-end cot-thao-tac-mobile';
+        tdThaoTac.dataset.label = 'Thao tác';
         const divNut = document.createElement('div');
         divNut.className = 'd-inline-flex gap-1';
 
